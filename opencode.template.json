@@ -1,0 +1,14 @@
+{
+  "default_agent": "architect",
+  "experimental": {
+    "subagent_depth": 2
+  },
+  "agents": {
+    "plan": {
+      "disabled": true
+    },
+    "build": {
+      "disabled": true
+    }
+  }
+}

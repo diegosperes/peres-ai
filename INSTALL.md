@@ -1,0 +1,163 @@
+# Set up the agents in OpenCode
+
+These instructions are for an AI assistant performing setup with the user's
+permission, on Windows, macOS, or Linux. Work from this repository, not from an
+assumed checkout location. Explain proposed changes and outcomes to the user.
+Do not install anything, update software, overwrite an agent, or change a
+conflicting configuration value without the specific consent described below.
+
+## 1. Inspect before changing anything
+
+1. Identify the operating system, home directory, repository root, and OpenCode
+   version (`opencode --version`). On Windows, `~` below means the user's
+   home directory (normally `%USERPROFILE%`, or `$HOME` in PowerShell); on
+   macOS/Linux it means `$HOME`. Use native path APIs or shell quoting for
+   spaces. The global directory is `~/.config/opencode`.
+2. This guide targets native **OpenCode V2**, with Superpowers requiring V2
+   **2.0.4 or later** and Superpowers **6.4.1 or later**. V1 uses different
+   agent and plugin configuration shapes; do not blindly apply this V2 template
+   to V1. If the version is absent, unsupported, or cannot be established,
+   report it and stop setup rather than silently upgrading or migrating.
+   Consult the [migration guide](https://opencode.ai/docs/migrate-v1/).
+3. Inspect existing global `opencode.json` and `opencode.jsonc`, other
+   applicable project, system and managed configuration, and existing global
+   agents and plugins. OpenCode merges configuration from multiple locations;
+   higher-priority settings may override global values. Check `opencode debug
+   config` and `opencode debug agents` if supported by the installed version.
+   **Never dump raw debug config output into chat, logs, or a file:** it may
+   include credentials or substituted secret values. Inspect privately and
+   report only redacted findings. Do not expose credentials or environment/file
+   substitutions in any command output or conflict description.
+4. Check available models with `opencode models` or the interactive `/models`.
+   Determine whether `openai/gpt-6.1-terra` and its `medium` variant are
+   available to this user's provider/account; a listing alone does not prove
+   invocation works. If unavailable or uncertain, report this and leave the
+   implementer's `openai/gpt-6.1-terra#medium` unchanged. Never silently
+   substitute a model. Compare newer GPT Terra releases using the connected
+   provider's model catalog and official sources. Present any recommendation
+   only with its source and retrieval date; if the comparison is unavailable,
+   report that. Do not silently change the pinned model or variant.
+5. Check Superpowers with `opencode plugin list`, applicable plugin
+   configuration and discovery locations, and the native skill tool's list.
+   Distinguish configured, installed, and actually loaded; report unknowns.
+   Check for newer OpenCode and Superpowers releases using their official
+   release information and, where supported, `opencode plugin check`. Show
+   current and available versions and recommendations without updating.
+   `plugin check` skips local plugins and exact revisions; compare those
+   manually with upstream releases where possible and report if uncheckable.
+   Git-backed dependencies may be pinned by a lockfile or cache, so a restart
+   alone may not fetch a newer commit. Do not clear caches or update without
+   explicit permission. Note that OpenCode's own configured update policies
+   can automatically update plugins or the application; do not alter them
+   silently, and disclose if automatic updates cannot be ruled out.
+
+## 2. Copy agent definitions
+
+Create `~/.config/opencode/agents` if absent. Copy, don't move or link, these
+eight files from this repository's `agents/` to that directory:
+
+`architect.md`, `builder.md`, `code-reviewer.md`, `implementer.md`,
+`investigator.md`, `personal-preference.md`, `plan-reviewer.md`, and
+`planner.md`.
+
+For **each** same-name destination that already exists, ask before overwriting,
+even if it appears identical. If permission is denied or unavailable, leave it
+untouched and report that the installation is incomplete. Preserve all other
+files. Never modify the source definitions or replace the implementer model.
+
+Preserve `~/.config/opencode/quality-preferences.md` if it exists, including an
+empty file; only create an empty file if absent. Do not populate or overwrite
+it.
+
+## 3. Merge the configuration
+
+Read the repository's `opencode.template.json` as the authoritative source.
+Its required V2 settings are:
+
+```json
+{
+  "default_agent": "architect",
+  "experimental": {
+    "subagent_depth": 2
+  },
+  "agents": {
+    "plan": {
+      "disabled": true
+    },
+    "build": {
+      "disabled": true
+    }
+  }
+}
+```
+
+Merge these individual leaves into the appropriate existing global
+`~/.config/opencode/opencode.json` or `opencode.jsonc`, creating
+`opencode.json` only if neither exists. Do not replace entire nested objects.
+If both files exist, or legacy V1 fields, duplicate keys, incompatible types,
+or other config layers make the intended target or behavior ambiguous, inspect
+the documented precedence and stop if safe preservation cannot be established.
+Do not migrate unrelated V1 settings.
+
+Preserve unrelated keys, values, embedded credentials, substitutions, plugin
+entries, comments and trailing commas. Use a format-aware, lossless JSON/JSONC
+edit; do not parse and stringify JSONC if that loses comments or formatting.
+Before writing, validate the proposed result and confirm all unrelated data
+will remain intact. If parsing, safe editing, precedence, or preservation is
+uncertain, **stop without writing that config** and explain the limitation.
+Do not create backups by default.
+
+For every existing required key with a differing value, describe the key and
+proposed change with any sensitive values redacted, and obtain explicit
+consent before changing it. If consent is refused or unavailable, stop the
+configuration change, preserving the original. Existing equal values need no
+change. Apply the same consent rule to any other differing existing key
+needed for this setup; never print secrets in a prompt or report.
+
+## 4. Superpowers
+
+If Superpowers is already installed, preserve its configuration and version;
+do not install a duplicate. If absent, ask the user whether to install it.
+If declined, skip installation and report the dependency as missing. If
+accepted, follow the [official instructions](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md)
+for V2: merge this entry into the existing `plugins` array, preserving all
+other entries, or create the array if absent:
+
+```json
+"superpowers@git+https://github.com/obra/superpowers.git"
+```
+
+Use the same lossless merge and conflict-consent safeguards as above. Do not
+replace a differing existing `plugins` value without explicit consent; if it
+cannot be safely preserved, stop. Do not remove old plugin files or symlinks
+automatically. On Windows, if the Git-backed install fails, explain the
+[documented npm fallback](https://github.com/obra/superpowers/blob/main/docs/README.opencode.md)
+and ask separately before installing with npm or changing the entry. For V2,
+the fallback config entry must be the **absolute local package directory**
+containing `index.js`, not `~` or a JavaScript file path. Preserve existing
+plugins and obtain consent for any conflicting change. Restart/reload only
+with the user's consent, since it can affect active sessions.
+
+## 5. Verify and report
+
+After changes and an approved reload/restart as needed, inspect the effective
+configuration in the intended project, not just the edited file. Privately
+check `opencode debug config` without dumping its output; report only the
+required non-secret fields and source/precedence conflicts. Check `opencode
+debug agents`, all eight discovered agents, disabled built-ins, default
+architect, depth 2, and the implementer's exact model and variant. Check
+Superpowers with `opencode plugin list` and the skill tool, and confirm Terra
+availability; if authorized and feasible, test actual invocation. Preserve
+credentials and do not print raw configuration or logs.
+
+Report each check and its actual result, copied/skipped files, approved
+conflicts, recommendations for newer versions, missing dependencies,
+overrides, failures, and anything unsupported or untested. A configured plugin
+is not proof it loaded; model listing is not proof of access. Do not claim
+universal compatibility or successful verification where not tested.
+
+References: [configuration](https://opencode.ai/docs/config/),
+[agents](https://opencode.ai/docs/agents), [models](https://opencode.ai/docs/models),
+[CLI commands](https://opencode.ai/docs/cli/commands),
+[plugins](https://opencode.ai/docs/plugins/), and
+[Superpowers OpenCode guide](https://github.com/obra/superpowers/blob/main/docs/README.opencode.md).

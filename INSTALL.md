@@ -3,7 +3,7 @@
 These instructions are for an AI assistant performing setup with the user's
 permission, on Windows, macOS, or Linux. Work from this repository, not from an
 assumed checkout location. Explain proposed changes and outcomes to the user.
-Do not install anything, update software, overwrite an agent, or change a
+Do not install anything, update software, overwrite an agent or skill, or change a
 conflicting configuration value without the specific consent described below.
 
 ## 1. Inspect before changing anything
@@ -21,7 +21,7 @@ conflicting configuration value without the specific consent described below.
    Consult the [migration guide](https://opencode.ai/docs/migrate-v1/).
 3. Inspect existing global `opencode.json` and `opencode.jsonc`, other
    applicable project, system and managed configuration, and existing global
-   agents and plugins. OpenCode merges configuration from multiple locations;
+   agents, skills, and plugins. OpenCode merges configuration from multiple locations;
    higher-priority settings may override global values. Check `opencode debug
    config` and `opencode debug agents` if supported by the installed version.
    **Never dump raw debug config output into chat, logs, or a file:** it may
@@ -69,7 +69,13 @@ Preserve `~/.config/opencode/quality-preferences.md` if it exists, including an
 empty file; only create an empty file if absent. Do not populate or overwrite
 it.
 
-## 3. Merge the configuration
+## 3. Copy the skill
+
+Create `~/.config/opencode/skills` and `~/.config/opencode/skills/conventional-commits` if absent. Copy `skills/conventional-commits/SKILL.md` to `~/.config/opencode/skills/conventional-commits/SKILL.md`.
+
+For an existing destination that you would overwrite, ask before overwriting, even if it appears identical. If permission is denied or unavailable, leave it untouched and report that the installation is incomplete. Preserve all other skills and files. Never modify the source skill.
+
+## 4. Merge the configuration
 
 Read the repository's `opencode.template.json` as the authoritative source.
 Its required V2 settings are:
@@ -114,7 +120,7 @@ configuration change, preserving the original. Existing equal values need no
 change. Apply the same consent rule to any other differing existing key
 needed for this setup; never print secrets in a prompt or report.
 
-## 4. Superpowers
+## 5. Superpowers
 
 If Superpowers is already installed, preserve its configuration and version;
 do not install a duplicate. If absent, ask the user whether to install it.
@@ -138,7 +144,7 @@ containing `index.js`, not `~` or a JavaScript file path. Preserve existing
 plugins and obtain consent for any conflicting change. Restart/reload only
 with the user's consent, since it can affect active sessions.
 
-## 5. Verify and report
+## 6. Verify and report
 
 After changes and an approved reload/restart as needed, inspect the effective
 configuration in the intended project, not just the edited file. Privately
@@ -147,7 +153,7 @@ required non-secret fields and source/precedence conflicts. Check `opencode
 debug agents`, all eight discovered agents, disabled built-ins, default
 architect, depth 2, and the implementer's exact model and variant. Check
 Superpowers with `opencode plugin list` and the skill tool, and confirm Terra
-availability; if authorized and feasible, test actual invocation. Preserve
+availability; if authorized and feasible, test actual invocation. Confirm the native skill tool lists the `conventional-commits` skill by its ID (not its display name). Preserve
 credentials and do not print raw configuration or logs.
 
 Report each check and its actual result, copied/skipped files, approved
@@ -159,5 +165,6 @@ universal compatibility or successful verification where not tested.
 References: [configuration](https://opencode.ai/docs/config/),
 [agents](https://opencode.ai/docs/agents), [models](https://opencode.ai/docs/models),
 [CLI commands](https://opencode.ai/docs/cli/commands),
-[plugins](https://opencode.ai/docs/plugins/), and
+[plugins](https://opencode.ai/docs/plugins/),
+[skills](https://opencode.ai/docs/skills), and
 [Superpowers OpenCode guide](https://github.com/obra/superpowers/blob/main/docs/README.opencode.md).

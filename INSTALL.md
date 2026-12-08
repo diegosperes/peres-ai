@@ -65,11 +65,21 @@ Preserve `~/.config/opencode/quality-preferences.md` if it exists, including an
 empty file; only create an empty file if absent. Do not populate or overwrite
 it.
 
-## 3. Copy the skill
+## 3. Copy the skills
 
-Create `~/.config/opencode/skills` and `~/.config/opencode/skills/conventional-commits` if absent. Copy `skills/conventional-commits/SKILL.md` to `~/.config/opencode/skills/conventional-commits/SKILL.md`.
+Create `~/.config/opencode/skills` if absent. For each skill below, create its
+directory and copy its `SKILL.md`:
 
-For an existing destination that you would overwrite, ask before overwriting, even if it appears identical. If permission is denied or unavailable, leave it untouched and report that the installation is incomplete. Preserve all other skills and files. Never modify the source skill.
+- `skills/conventional-commits/SKILL.md` → `~/.config/opencode/skills/conventional-commits/SKILL.md`
+- `skills/implement-go-fx/SKILL.md` → `~/.config/opencode/skills/implement-go-fx/SKILL.md`
+- `skills/review-go-fx/SKILL.md` → `~/.config/opencode/skills/review-go-fx/SKILL.md`
+- `skills/implement-go-cff/SKILL.md` → `~/.config/opencode/skills/implement-go-cff/SKILL.md`
+- `skills/review-go-cff/SKILL.md` → `~/.config/opencode/skills/review-go-cff/SKILL.md`
+
+For an existing destination that you would overwrite, ask before overwriting,
+even if it appears identical. If permission is denied or unavailable, leave it
+untouched and report that the installation is incomplete. Preserve all other
+skills and files. Never modify the source skill.
 
 ## 4. Merge the configuration
 

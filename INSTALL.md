@@ -52,9 +52,23 @@ five files from this repository's `agents/` to that directory:
 
 `orchestro.md`, `search.md`, `plan.md`, `review.md`, and `build.md`.
 
-`orchestro` is the primary entry point and required default agent. The pipeline
-is `search` → `plan` → `review` → explicit user approval of the exact plan
-version → `build` → `review`.
+`orchestro` is the primary entry point and required default agent. It is
+read-only and can route bounded requests directly to `search`, `plan`,
+`review`, or `build` without requiring brainstorming for a bounded command.
+For applicable creative work it can use Superpowers brainstorming when
+available; otherwise it asks the user directly for clarification when needed.
+Skill discovery and availability must be verified in the target installation,
+not assumed.
+
+For coordinated work, Orchestro invokes Forge: `search` → `plan` → independent
+`review` → explicit user approval of the exact plan version → `build` →
+independent `review`. This gate also applies to deliverable-only plans; material
+changes require a new version and renewed approval. Forge verifies approval
+before dispatch and requires both an explicit user request and plan authority
+for publication. Outside Forge, explicitly authorized bounded actions such as a
+git push or PR comment can be delegated without a plan; credentials and
+capability must not be assumed. Search remains evidence-only, Plan tool-free,
+Review read-only, and Build works within supplied authorization and ownership.
 
 For **each** same-name destination that already exists, ask before overwriting,
 even if it appears identical. If permission is denied or unavailable, leave it
@@ -71,15 +85,17 @@ Create `~/.config/opencode/skills` if absent. For each skill below, create its
 directory and copy its `SKILL.md`:
 
 - `skills/conventional-commits/SKILL.md` → `~/.config/opencode/skills/conventional-commits/SKILL.md`
-- `skills/implement-go-fx/SKILL.md` → `~/.config/opencode/skills/implement-go-fx/SKILL.md`
-- `skills/review-go-fx/SKILL.md` → `~/.config/opencode/skills/review-go-fx/SKILL.md`
-- `skills/implement-go-cff/SKILL.md` → `~/.config/opencode/skills/implement-go-cff/SKILL.md`
-- `skills/review-go-cff/SKILL.md` → `~/.config/opencode/skills/review-go-cff/SKILL.md`
+- `skills/forge/SKILL.md` → `~/.config/opencode/skills/forge/SKILL.md`
 
 For an existing destination that you would overwrite, ask before overwriting,
 even if it appears identical. If permission is denied or unavailable, leave it
 untouched and report that the installation is incomplete. Preserve all other
 skills and files. Never modify the source skill.
+
+Forge coordinates the agents; the existing domain and Conventional Commits
+skills provide complementary specialized guidance. Superpowers likewise
+provides complementary workflows, not proof that Forge or brainstorming is
+discovered or can be invoked.
 
 ## 4. Merge the configuration
 
@@ -104,8 +120,8 @@ the documented precedence and stop if safe preservation cannot be established.
 Do not migrate unrelated V1 settings.
 
 Inspect every applicable configuration layer for `agents.plan.disabled` and
-`agents.build.disabled`. `plan` and `build` are required pipeline members and
-must not be disabled: disabling either breaks the pipeline. If either value
+`agents.build.disabled`. `plan` and `build` are required Forge pipeline members and
+must not be disabled: disabling either breaks the coordinated pipeline. If either value
 disables the agent, report the exact key path and conflicting value with
 sensitive context redacted, and obtain explicit consent to remove the entry
 or set it to a value that does not disable the agent. If consent is refused or
@@ -163,6 +179,13 @@ debug agents`, all five discovered agents (`orchestro`, `search`, `plan`,
 `build` remain enabled. Check Superpowers with `opencode plugin list` and the
 skill tool; if authorized and feasible, test actual invocation. Confirm the native skill tool lists the `conventional-commits` skill by its ID (not its display name). Preserve
 credentials and do not print raw configuration or logs.
+
+The diagnostic commands in this guide are suggestions for the target
+installation, not claims that they were run or are supported there. Check
+availability and non-mutating behavior before use and report unsupported or
+unverified diagnostics. Check whether Forge and brainstorming are discoverable
+and whether dispatch carries the explicit context; report untested behavior,
+not assumed runtime success.
 
 Report each check and its actual result, copied/skipped files, approved
 conflicts, recommendations for newer versions, missing dependencies,

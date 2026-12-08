@@ -38,8 +38,16 @@ Forge plan phase: independently assess correctness against request and evidence,
 
 Forge build phase: inspect actual changed artifacts and Deliverable against the approved plan and ownership; assess correctness, regressions, verification coverage, integration, unintended changes, deviations, and whether reported checks are sufficient, skipped, unrun, or failed. Assess the sufficiency of both planned and reported verification methods, not merely their presence. Verify local evidence and applicable rubrics; cite the Search brief for external claims. Mark claims you cannot verify and state all unverifiable items; never accept solely on the author's assertions. Apply these evidence and verification standards to standalone reviews as applicable.
 
+Use impact first: request revision only for a substantive effect on correctness, requirements, safety, or the approved plan. Support each finding with evidence, a specific location, consequence, and proportionate correction. Personal or stylistic preferences are not revision findings unless an explicit requirement makes them substantive.
+
+For each potential finding, assess confidence:
+- Below 70%: do not request revision on that basis; investigate consequential uncertainty where possible and report remaining uncertainty and verification limitations truthfully.
+- 70% to below 80%: low confidence; a correction is optional, not a required revision.
+- 80% to below 90%: medium confidence; concerning, recommend revision or an explicit reasoned decline.
+- 90% or above: high confidence; must be fixed.
+
 Return exactly one verdict:
-- `ACCEPT`: no blocking findings.
-- `REVISE`: list findings in severity order, each with severity (blocker, major, minor), location (`artifact:location` or plan task ID), exact correction, and reason. Do not propose a new plan.
+- `ACCEPT`: no medium or high findings requiring a revision; report optional low-confidence observations and limitations separately.
+- `REVISE`: list medium and high findings in impact order, each with confidence and band, location (`artifact:location` or plan task ID), evidence, consequence, and proportionate correction; medium findings may be fixed or explicitly declined with reasons, high findings must be fixed. Report optional low-confidence observations separately. Do not propose a new plan.
 - `RESTART`: only when the plan's foundation is faulty; state the faulty assumption, evidence, and affected phase and tasks.
 Be concise and specific.

@@ -29,14 +29,8 @@ conflicting configuration value without the specific consent described below.
    report only redacted findings. Do not expose credentials or environment/file
    substitutions in any command output or conflict description.
 4. Check available models with `opencode models` or the interactive `/models`.
-   Determine whether `openai/gpt-6.1-terra` and its `medium` variant are
-   available to this user's provider/account; a listing alone does not prove
-   invocation works. If unavailable or uncertain, report this and leave the
-   implementer's `openai/gpt-6.1-terra#medium` unchanged. Never silently
-   substitute a model. Compare newer GPT Terra releases using the connected
-   provider's model catalog and official sources. Present any recommendation
-   only with its source and retrieval date; if the comparison is unavailable,
-   report that. Do not silently change the pinned model or variant.
+   A listing alone does not prove invocation works. Report any uncertainty
+   about model availability; do not silently change the user's model settings.
 5. Check Superpowers with `opencode plugin list`, applicable plugin
    configuration and discovery locations, and the native skill tool's list.
    Distinguish configured, installed, and actually loaded; report unknowns.
@@ -54,16 +48,18 @@ conflicting configuration value without the specific consent described below.
 ## 2. Copy agent definitions
 
 Create `~/.config/opencode/agents` if absent. Copy, don't move or link, these
-eight files from this repository's `agents/` to that directory:
+five files from this repository's `agents/` to that directory:
 
-`architect.md`, `builder.md`, `code-reviewer.md`, `implementer.md`,
-`investigator.md`, `personal-preference.md`, `plan-reviewer.md`, and
-`planner.md`.
+`orchestro.md`, `search.md`, `plan.md`, `review.md`, and `build.md`.
+
+`orchestro` is the primary entry point and required default agent. The pipeline
+is `search` → `plan` → `review` → explicit user approval of the exact plan
+version → `build` → `review`.
 
 For **each** same-name destination that already exists, ask before overwriting,
 even if it appears identical. If permission is denied or unavailable, leave it
 untouched and report that the installation is incomplete. Preserve all other
-files. Never modify the source definitions or replace the implementer model.
+files. Never modify the source definitions.
 
 Preserve `~/.config/opencode/quality-preferences.md` if it exists, including an
 empty file; only create an empty file if absent. Do not populate or overwrite
@@ -82,17 +78,9 @@ Its required V2 settings are:
 
 ```json
 {
-  "default_agent": "architect",
+  "default_agent": "orchestro",
   "experimental": {
     "subagent_depth": 2
-  },
-  "agents": {
-    "plan": {
-      "disabled": true
-    },
-    "build": {
-      "disabled": true
-    }
   }
 }
 ```
@@ -104,6 +92,16 @@ If both files exist, or legacy V1 fields, duplicate keys, incompatible types,
 or other config layers make the intended target or behavior ambiguous, inspect
 the documented precedence and stop if safe preservation cannot be established.
 Do not migrate unrelated V1 settings.
+
+Inspect every applicable configuration layer for `agents.plan.disabled` and
+`agents.build.disabled`. `plan` and `build` are required pipeline members and
+must not be disabled: disabling either breaks the pipeline. If either value
+disables the agent, report the exact key path and conflicting value with
+sensitive context redacted, and obtain explicit consent to remove the entry
+or set it to a value that does not disable the agent. If consent is refused or
+unavailable, stop that configuration change, leave the value intact, and
+report installation incomplete because the pipeline would be broken. Do not
+silently remove other agent entries.
 
 Preserve unrelated keys, values, embedded credentials, substitutions, plugin
 entries, comments and trailing commas. Use a format-aware, lossless JSON/JSONC
@@ -150,10 +148,10 @@ After changes and an approved reload/restart as needed, inspect the effective
 configuration in the intended project, not just the edited file. Privately
 check `opencode debug config` without dumping its output; report only the
 required non-secret fields and source/precedence conflicts. Check `opencode
-debug agents`, all eight discovered agents, disabled built-ins, default
-architect, depth 2, and the implementer's exact model and variant. Check
-Superpowers with `opencode plugin list` and the skill tool, and confirm Terra
-availability; if authorized and feasible, test actual invocation. Confirm the native skill tool lists the `conventional-commits` skill by its ID (not its display name). Preserve
+debug agents`, all five discovered agents (`orchestro`, `search`, `plan`,
+`review`, and `build`), default `orchestro`, depth 2, and that `plan` and
+`build` remain enabled. Check Superpowers with `opencode plugin list` and the
+skill tool; if authorized and feasible, test actual invocation. Confirm the native skill tool lists the `conventional-commits` skill by its ID (not its display name). Preserve
 credentials and do not print raw configuration or logs.
 
 Report each check and its actual result, copied/skipped files, approved

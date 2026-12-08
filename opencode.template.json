@@ -1,14 +1,6 @@
 {
-  "default_agent": "architect",
+  "default_agent": "orchestro",
   "experimental": {
     "subagent_depth": 2
-  },
-  "agents": {
-    "plan": {
-      "disabled": true
-    },
-    "build": {
-      "disabled": true
-    }
   }
 }

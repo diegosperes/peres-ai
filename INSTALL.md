@@ -92,16 +92,28 @@ skill directory rather than copying it blindly.
 
 For each discovered skill:
 
-1. Create `~/.config/opencode/skills/<skill-name>/`.
-2. Copy the entire contents of `skills/<skill-name>/` into that directory,
-   including supporting files and subdirectories, not only `SKILL.md`. Skills
-   may link to supporting files by relative path, and those links must resolve
-   after installation.
-3. Copy, never move or link, the files. Never modify the source skill.
-4. Before overwriting an existing destination file or directory, ask, even if
-   it appears identical. If permission is denied or unavailable, leave that
-   entry untouched and report the installation as incomplete. Preserve all
-   other skills and files.
+1. Create `~/.config/opencode/skills/<skill-name>/` if absent. Before
+   overwriting an existing destination file or directory, ask, even if it
+   appears identical. If permission is denied or unavailable, leave that
+   entry untouched and report the installation as incomplete. If an existing
+   skill directory is left untouched, do not add files inside it. Consent to
+   modify a directory does not by itself authorize overwriting any existing
+   file. Before overwriting each existing file, obtain specific consent for
+   that file unless it was explicitly included in the consent already given.
+   If that file's overwrite is denied or unavailable, leave it untouched and
+   report the installation as incomplete.
+2. Copy the contents of `skills/<skill-name>/` into that directory, including
+   supporting files and subdirectories, not only `SKILL.md`, subject to the
+   consent rule above and the preference exception below. Skills may link to
+   supporting files by relative path, and those links must resolve after
+   installation. Preserve all other skills and files.
+3. For `review-code-style/personal-preference.md`, install the default only if
+   that destination file is absent and installation into its directory is
+   permitted. Never overwrite an existing installed
+   `review-code-style/personal-preference.md`, even if it is empty or the user
+   has consented to overwriting other files or the containing directory. Copy
+   around the existing file; do not replace or remove its containing directory.
+4. Copy, never move or link, the files. Never modify the source skill.
 
 After copying, confirm that each installed skill directory contains its
 `SKILL.md` and that every relative link in that file resolves inside the

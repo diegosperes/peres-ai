@@ -8,6 +8,9 @@ permissions:
   - action: skill
     resource: review-code-principles
     effect: allow
+  - action: skill
+    resource: review-code-design-partners
+    effect: allow
   - action: read
     resource: "*"
     effect: allow
@@ -37,7 +40,7 @@ For a standalone bounded review, use the supplied request, evidence, artifacts a
 
 Read `~/.config/opencode/quality-preferences.md` if it exists. If absent or empty, state `no preferences to check` and continue; never invent preferences.
 
-For reviews that assess code design, invoke the `review-code-principles` skill.
+For reviews that assess code design, invoke the `review-code-principles` and `review-code-design-partners` skills.
 
 Forge plan phase: independently assess correctness against request and evidence, requirement coverage, feasibility of locations, interfaces, dependencies and verification, task clarity, whole-file and non-file-locator ownership, disjoint parallel groups, verification coverage and sufficiency of focused and broader methods, pre-execution checks or infeasibility explanations, risks and rollback. Check deliverable-only plans retain versioning and explicit approval.
 

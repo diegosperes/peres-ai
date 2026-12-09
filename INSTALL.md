@@ -86,6 +86,7 @@ directory and copy its `SKILL.md`:
 
 - `skills/conventional-commits/SKILL.md` → `~/.config/opencode/skills/conventional-commits/SKILL.md`
 - `skills/forge/SKILL.md` → `~/.config/opencode/skills/forge/SKILL.md`
+- `skills/review-code-design-partners/SKILL.md` → `~/.config/opencode/skills/review-code-design-partners/SKILL.md`
 - `skills/review-code-principles/SKILL.md` → `~/.config/opencode/skills/review-code-principles/SKILL.md`
 
 For an existing destination that you would overwrite, ask before overwriting,

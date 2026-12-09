@@ -107,12 +107,13 @@ For each discovered skill:
    consent rule above and the preference exception below. Skills may link to
    supporting files by relative path, and those links must resolve after
    installation. Preserve all other skills and files.
-3. For `review-code-style/personal-preference.md`, install the default only if
+3. For each of `review-code-style/personal-preference.md` and
+   `review-code-test-cases/personal-preference.md`, install the default only if
    that destination file is absent and installation into its directory is
-   permitted. Never overwrite an existing installed
-   `review-code-style/personal-preference.md`, even if it is empty or the user
-   has consented to overwriting other files or the containing directory. Copy
-   around the existing file; do not replace or remove its containing directory.
+   permitted. Never overwrite either existing installed preference file, even
+   if it is empty or the user has consented to overwriting other files or the
+   containing directory. Copy around existing files; do not replace or remove
+   their containing directories.
 4. Copy, never move or link, the files. Never modify the source skill.
 
 After copying, confirm that each installed skill directory contains its

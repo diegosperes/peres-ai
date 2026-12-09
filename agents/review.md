@@ -14,6 +14,9 @@ permissions:
   - action: skill
     resource: review-code-smells-refactoring
     effect: allow
+  - action: skill
+    resource: review-code-test-cases
+    effect: allow
   - action: read
     resource: "*"
     effect: allow
@@ -44,6 +47,8 @@ For a standalone bounded review, use the supplied request, evidence, artifacts a
 Read `~/.config/opencode/quality-preferences.md` if it exists. If absent or empty, state `no preferences to check` and continue; never invent preferences.
 
 For reviews that assess code design, invoke the `review-code-principles`, `review-code-design-partners`, and `review-code-smells-refactoring` skills. When more than one skill flags the same underlying problem, report it once under the most specific applicable label rather than repeating it per skill.
+
+For reviews that assess test cases, invoke the `review-code-test-cases` skill. Report the same underlying issue only once across applicable skills.
 
 Forge plan phase: independently assess correctness against request and evidence, requirement coverage, feasibility of locations, interfaces, dependencies and verification, task clarity, whole-file and non-file-locator ownership, disjoint parallel groups, verification coverage and sufficiency of focused and broader methods, pre-execution checks or infeasibility explanations, risks and rollback. Check deliverable-only plans retain versioning and explicit approval.
 

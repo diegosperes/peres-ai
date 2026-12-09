@@ -105,21 +105,68 @@ For each discovered skill:
 2. Copy the contents of `skills/<skill-name>/` into that directory, including
    supporting files and subdirectories, not only `SKILL.md`, subject to the
    consent rule above and the preference exception below. Skills may link to
-   supporting files by relative path, and those links must resolve after
-   installation. Preserve all other skills and files.
-3. For each of `review-code-style/personal-preference.md` and
-   `review-code-test-cases/personal-preference.md`, install the default only if
-   that destination file is absent and installation into its directory is
-   permitted. Never overwrite either existing installed preference file, even
-   if it is empty or the user has consented to overwriting other files or the
-   containing directory. Copy around existing files; do not replace or remove
-   their containing directories.
+   supporting files by relative path; verify those links after installation and
+   report any intentionally absent preference links. Preserve all other skills
+   and files.
+3. Apply the review-code migration and preference rules below before copying
+   its files. Never overwrite an existing preference, including an empty one,
+   even with consent to overwrite other files or its containing directory.
+   Copy around existing files; do not replace or remove their containing
+   directories.
 4. Copy, never move or link, the files. Never modify the source skill.
+
+### Review-code migration and preferences
+
+`review-code` is one discoverable skill. Its `principles`, `design-patterns`,
+`smells-refactoring`, `test-cases`, and `style` directories are supporting
+resources, not separate skills. Inventory applicable discovery and configuration
+locations for old `review-code-principles`, `review-code-design-partners`,
+`review-code-smells-refactoring`, `review-code-test-cases`, and
+`review-code-style` entries, including their files and customizations. Do not
+assume a missing entry at one location is absent everywhere. An inaccessible or
+ambiguous location is not proof of absence.
+
+For each of `style` and `test-cases`, compare the old installed
+`review-code-<specialist>/personal-preference.md` with the new installed
+`review-code/<specialist>/personal-preference.md` in the applicable locations.
+Compare without disclosing preference contents in reports. Preserve both paths
+and apply these cases independently:
+
+- **Old only:** preserve it. Copy to the new path only with separate specific
+  authority and only if the destination remains absent; never overwrite.
+- **New only:** preserve it. Use it only once its effective read is verified.
+- **Both identical:** preserve both. Use the new file only once its effective
+  read is verified; retiring an old entry requires the safeguards below.
+- **Both different:** preserve both, report the conflict without contents, ask
+  the user to decide, and block the affected code-review route until resolved
+  and its effective read verified.
+- **Neither:** leave the preference paths absent; do not copy a repository
+  default there or fabricate a user preference. Report the limitation and
+  follow the specialist's no-preference guidance.
+
+An existing file or repository default is not by itself evidence of a user's
+preference. Do not copy a repository default to an absent new preference path
+in place of an old preference or silently substitute it for a customization.
+If a preference exists but its effective read is uncertain, block the affected
+code-review route rather than claiming it was read or ignoring it. Effective
+reads and live discovery remain unverified until a separately authorized
+migration verifies them.
+
+Do not remove old discovery entries automatically. Before retiring any entry,
+obtain separate specific user consent and make and verify a full recoverable
+copy at a user-approved location outside discovery, including customizations.
+Verify the intended new installation and preservation before removal; if
+inventory, safe preservation, consent, or verification is unavailable, preserve
+the old entry and report migration incomplete. Installation consent alone does
+not authorize migration, removal, or overwriting preferences.
 
 After copying, confirm that each installed skill directory contains its
 `SKILL.md` and that every relative link in that file resolves inside the
-installed skill directory. Report each skill discovered, the files copied, and
-any overwrite that was approved, skipped, or left incomplete.
+installed skill directory. Check supporting-file links too; report intentionally
+absent preference files and their unresolved links as limitations, rather than
+creating preferences to make the links resolve. Report each skill discovered,
+the files copied, and any overwrite or migration that was approved, skipped,
+or left incomplete.
 
 ## 4. Merge the configuration
 
@@ -204,8 +251,11 @@ debug agents`, all five discovered agents (`orchestro`, `search`, `plan`,
 skill tool; if authorized and feasible, test actual invocation. Confirm the
 native skill tool lists every copied skill by its ID (not its display name),
 including at least one skill that has supporting files, and verify that its
-relative links resolve after installation. Preserve credentials and do not
-print raw configuration or logs.
+relative links resolve after installation, reporting any intentionally absent
+preference links as limitations. Separately authorized migration must verify
+effective preference reads and live discovery, including whether old entries
+remain discoverable; otherwise report both as unverified. Preserve credentials
+and do not print raw configuration or logs.
 
 The diagnostic commands in this guide are suggestions for the target
 installation, not claims that they were run or are supported there. Check

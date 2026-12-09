@@ -6,10 +6,14 @@ description: Use when reviewing test cases, test coverage, assertions, mocks, re
 # Review Test Cases
 
 Review what the tests establish, not just whether they pass or mirror the
-implementation. Read the adjacent [personal-preference.md](personal-preference.md);
-if unavailable, report that limitation without assuming its contents. Treat
-preferences as personal guidance, not universal requirements; consider
-applicable project guidance and report relevant conflicts.
+implementation. Follow the dispatcher's
+[preference resolution](../SKILL.md#preference-resolution) and read the
+effective preference it supplies, if available. The adjacent
+[personal-preference.md](personal-preference.md) is a default, not proof of
+an installed user's effective preference. Report unavailable preferences
+without assuming their contents. Treat preferences as personal guidance, not
+universal requirements; consider applicable project guidance and report
+relevant conflicts.
 
 1. Establish intended behavior from available requirements, contracts,
    regression evidence, and risks independently of the implementation. Note
@@ -39,8 +43,8 @@ applicable project guidance and report relevant conflicts.
    proportionate correction, distinguishing uncertainty from observed facts.
    Follow Review's impact and confidence policy.
 
-Coordinate with `review-code-principles` for general design and testability,
-`review-code-design-partners` for collaboration and design alternatives, and
-`review-code-smells-refactoring` for smells and behavior-preserving
+Coordinate with [principles](../principles/reference.md) for general design and testability,
+[design-patterns](../design-patterns/reference.md) for collaboration and design alternatives, and
+[smells/refactoring](../smells-refactoring/reference.md) for smells and behavior-preserving
 refactoring. This skill focuses on test-case value and validity; report an
 underlying issue once rather than duplicating it across skills.

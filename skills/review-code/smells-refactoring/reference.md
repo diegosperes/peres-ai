@@ -11,7 +11,7 @@ A smell is a hypothesis to investigate, not a verdict. Name one only when you ca
 
 ## When to use
 
-Use when reviewing code for maintainability problems, or when proposing or evaluating refactoring improvements. Pair with `review-code-principles` for design judgment and `review-code-design-partners` for collaboration and alternative-design questions; this skill supplies smell names and techniques and does not replace them. Do not use it to justify behavior changes, rewrites, or abstraction for its own sake.
+Use when reviewing code for maintainability problems, or when proposing or evaluating refactoring improvements. Pair with the [principles material](../principles/reference.md) for design judgment and [design-patterns material](../design-patterns/reference.md) for collaboration and alternative-design questions; this material supplies smell names and techniques and does not replace them. Do not use it to justify behavior changes, rewrites, or abstraction for its own sake.
 
 ## Workflow
 

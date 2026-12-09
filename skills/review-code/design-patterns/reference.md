@@ -1,9 +1,9 @@
 ---
-name: review-code-design-partners
+name: review-code-design-patterns
 description: Use when reviewing code design involving object collaboration, design patterns, or choices among implementation alternatives.
 ---
 
-# Review Code Design Partners
+# Review Code Design Patterns
 
 Assess design intent and evidenced consequences in context, not pattern counts or conformity to textbook shapes. A familiar pattern can be appropriate, flawed in its implementation, or unnecessary; its presence or absence alone is not a finding.
 
@@ -13,7 +13,7 @@ Assess design intent and evidenced consequences in context, not pattern counts o
 2. Assess existing designs against their intent: examine behavior, lifecycle, ownership, and failure boundaries where relevant. Prioritize evidenced correctness and safety consequences over lower-impact design concerns.
 3. For each potential finding, identify specific evidence and its consequence. Distinguish observed facts from assumptions: check whether a path is reachable and a behavior is required before asserting a defect. If material evidence is missing, investigate where possible; otherwise state the uncertainty rather than inventing reachability, requirements, or current impact.
 4. Recommend a pattern only when a demonstrated need supports it. Compare it with a proportionate simpler alternative, explaining the relevant benefits, costs, and uncertainty. Consider existing facilities and current requirements before suggesting extensibility. Other patterns may be useful when evidence warrants them; no catalog is a checklist of required patterns.
-5. Report selectively under the review's existing impact, confidence, and verdict policy. Coordinate with `review-code-principles`: report the same substantive issue once, with its evidence and consequence, rather than duplicating it under principle and pattern labels. Do not manufacture findings for sound designs.
+5. Report selectively under the review's existing impact, confidence, and verdict policy. Coordinate with the [principles material](../principles/reference.md): report the same substantive issue once, with its evidence and consequence, rather than duplicating it under principle and pattern labels. Do not manufacture findings for sound designs.
 
 ## Recognition reference
 

@@ -8,8 +8,10 @@ description: Use when reviewing code formatting, naming, imports, or consistency
 Review style against evidence from the project first. Personal preferences are
 editable defaults, not grounds to override a project convention.
 
-1. Read the adjacent [personal-preference.md](personal-preference.md). If it is
-   unavailable, report that limitation; do not assume its contents.
+1. Follow the dispatcher's [preference resolution](../SKILL.md#preference-resolution)
+   and read the effective preference it supplies, if available. The adjacent
+   [personal-preference.md](personal-preference.md) is a default, not proof of
+   an installed user's effective preference. Do not assume unavailable contents.
 2. Inspect applicable project guidance, formatter and linter configuration, and
    relevant existing code. Distinguish an evidenced convention from an
    assumption; do not invent a project convention when evidence is missing.

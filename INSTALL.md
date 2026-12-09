@@ -88,6 +88,12 @@ directory and copy its `SKILL.md`:
 - `skills/forge/SKILL.md` → `~/.config/opencode/skills/forge/SKILL.md`
 - `skills/review-code-design-partners/SKILL.md` → `~/.config/opencode/skills/review-code-design-partners/SKILL.md`
 - `skills/review-code-principles/SKILL.md` → `~/.config/opencode/skills/review-code-principles/SKILL.md`
+- `skills/review-code-smells-refactoring/SKILL.md` → `~/.config/opencode/skills/review-code-smells-refactoring/SKILL.md`
+- `skills/review-code-smells-refactoring/catalog.md` → `~/.config/opencode/skills/review-code-smells-refactoring/catalog.md`
+
+`review-code-smells-refactoring` uses two files: `catalog.md` is a supporting
+file of that skill, and `SKILL.md` links to it relatively, so copy both files
+together.
 
 For an existing destination that you would overwrite, ask before overwriting,
 even if it appears identical. If permission is denied or unavailable, leave it

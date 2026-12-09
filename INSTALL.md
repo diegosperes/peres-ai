@@ -81,29 +81,32 @@ it.
 
 ## 3. Copy the skills
 
-Create `~/.config/opencode/skills` if absent. For each skill below, create its
-directory and copy its `SKILL.md`:
+Create `~/.config/opencode/skills` if absent.
 
-- `skills/conventional-commits/SKILL.md` → `~/.config/opencode/skills/conventional-commits/SKILL.md`
-- `skills/forge/SKILL.md` → `~/.config/opencode/skills/forge/SKILL.md`
-- `skills/review-code-design-partners/SKILL.md` → `~/.config/opencode/skills/review-code-design-partners/SKILL.md`
-- `skills/review-code-principles/SKILL.md` → `~/.config/opencode/skills/review-code-principles/SKILL.md`
-- `skills/review-code-smells-refactoring/SKILL.md` → `~/.config/opencode/skills/review-code-smells-refactoring/SKILL.md`
-- `skills/review-code-smells-refactoring/catalog.md` → `~/.config/opencode/skills/review-code-smells-refactoring/catalog.md`
+A skill is a directory under this repository's `skills/` that contains a
+`SKILL.md`. Discover every skill at install time by listing the subdirectories
+of `skills/` and treating each directory that contains a `SKILL.md` as a skill.
+Do not rely on a hardcoded list in this guide: adding or removing a skill must
+not require editing this file. Report any entry under `skills/` that is not a
+skill directory rather than copying it blindly.
 
-`review-code-smells-refactoring` uses two files: `catalog.md` is a supporting
-file of that skill, and `SKILL.md` links to it relatively, so copy both files
-together.
+For each discovered skill:
 
-For an existing destination that you would overwrite, ask before overwriting,
-even if it appears identical. If permission is denied or unavailable, leave it
-untouched and report that the installation is incomplete. Preserve all other
-skills and files. Never modify the source skill.
+1. Create `~/.config/opencode/skills/<skill-name>/`.
+2. Copy the entire contents of `skills/<skill-name>/` into that directory,
+   including supporting files and subdirectories, not only `SKILL.md`. Skills
+   may link to supporting files by relative path, and those links must resolve
+   after installation.
+3. Copy, never move or link, the files. Never modify the source skill.
+4. Before overwriting an existing destination file or directory, ask, even if
+   it appears identical. If permission is denied or unavailable, leave that
+   entry untouched and report the installation as incomplete. Preserve all
+   other skills and files.
 
-Forge coordinates the agents; the existing domain and Conventional Commits
-skills provide complementary specialized guidance. Superpowers likewise
-provides complementary workflows, not proof that Forge or brainstorming is
-discovered or can be invoked.
+After copying, confirm that each installed skill directory contains its
+`SKILL.md` and that every relative link in that file resolves inside the
+installed skill directory. Report each skill discovered, the files copied, and
+any overwrite that was approved, skipped, or left incomplete.
 
 ## 4. Merge the configuration
 
@@ -185,8 +188,11 @@ required non-secret fields and source/precedence conflicts. Check `opencode
 debug agents`, all five discovered agents (`orchestro`, `search`, `plan`,
 `review`, and `build`), default `orchestro`, depth 2, and that `plan` and
 `build` remain enabled. Check Superpowers with `opencode plugin list` and the
-skill tool; if authorized and feasible, test actual invocation. Confirm the native skill tool lists the `conventional-commits` skill by its ID (not its display name). Preserve
-credentials and do not print raw configuration or logs.
+skill tool; if authorized and feasible, test actual invocation. Confirm the
+native skill tool lists every copied skill by its ID (not its display name),
+including at least one skill that has supporting files, and verify that its
+relative links resolve after installation. Preserve credentials and do not
+print raw configuration or logs.
 
 The diagnostic commands in this guide are suggestions for the target
 installation, not claims that they were run or are supported there. Check

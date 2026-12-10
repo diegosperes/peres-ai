@@ -5,7 +5,9 @@ description: Use for evidence-based code review, or for the design-patterns pers
 
 # Review Code
 
-This is the dispatcher, not a specialist reviewer. The materials below are
+For code review, invoke this skill to lead the review and dispatch the four
+specialist Review subagents below. This is the dispatcher, not a specialist
+reviewer. The materials below are
 supporting files, not separately discoverable skills. Read only the materials
 needed for the route and pass their relevant instructions explicitly; do not
 assume a child inherits this skill's context.
@@ -36,7 +38,7 @@ assignment, relevant supporting material and preference state, the request,
 code scope and revision, review criteria, evidence and limitations. Require
 specific location, evidence, consequence, proportionate correction, impact
 and confidence for each finding; require missing evidence and unverified
-claims to be reported. Workers are read-only and must not dispatch subagents,
+claims to be reported. Workers must not modify artifacts or files, dispatch subagents,
 invoke `review-code`, switch assignments, or synthesize the other workers.
 They follow the Review agent's impact and confidence policy, but do not issue
 the final review verdict. The dispatcher collects all four results,

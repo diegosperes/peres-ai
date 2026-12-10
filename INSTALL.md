@@ -75,10 +75,6 @@ even if it appears identical. If permission is denied or unavailable, leave it
 untouched and report that the installation is incomplete. Preserve all other
 files. Never modify the source definitions.
 
-Preserve `~/.config/opencode/quality-preferences.md` if it exists, including an
-empty file; only create an empty file if absent. Do not populate or overwrite
-it.
-
 ## 3. Copy the skills
 
 Create `~/.config/opencode/skills` if absent.

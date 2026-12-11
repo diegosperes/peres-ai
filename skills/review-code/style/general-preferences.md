@@ -23,10 +23,3 @@ apply them only when appropriate under the dispatcher's precedence.
 
 - For Go, use `gofmt` as the formatting route; idiomatic MixedCaps names and
   short, clear package names can aid consistency.
-
-## Python-specific preferences
-
-- For Python, `snake_case` functions and variables and `CapWords` classes can
-  help. Four-space indentation, grouped imports, and a 79-character line limit
-  are contextual conventions, not individual formatting findings or reasons
-  to override an established formatter.

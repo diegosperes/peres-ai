@@ -17,8 +17,7 @@ apply them only when appropriate under the dispatcher's precedence.
 - Leave mechanical formatting to the established formatter: do not imitate
   messy formatting or report individual auto-fixable formatting issues.
 - A preference alone is not a finding: identify a concrete readability
-  consequence and a proportionate improvement. Coordinate with refactoring
-  review so the dispatcher synthesizes an underlying issue only once.
+  consequence and a proportionate improvement.
 
 ## Go-specific preferences
 

@@ -20,5 +20,5 @@ Review style using the dispatcher's resolved, source-labeled guidance.
    correction. Do not turn an unsupported style opinion into a finding.
 5. **Conflict notification:** For each evidenced conflict relevant to the
    review, identify the conflicting sources and effective decision for synthesis,
-   without unnecessarily exposing personal content. Include conflicts even
+   without disclosing personal preference contents. Include conflicts even
    when there are no actionable findings; do not invent conflicts.

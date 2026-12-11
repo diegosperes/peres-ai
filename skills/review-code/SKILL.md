@@ -88,7 +88,7 @@ For conflicts, precedence is mandatory central > matching specialist personal >
 shared personal > project conventions > nonmandatory central guidance.
 Resolve each applicable rule at its highest priority, preserving source identity.
 Report relevant conflicting sources and the effective decision in the
-synthesized review, without unnecessarily disclosing personal content. If
+synthesized review, without disclosing personal preference contents. If
 equal-priority labeled migrated content conflicts, ignore the conflicting
 rules and report their sources and the unresolved decision; do not pick a
 winner. Apply nonconflicting rules normally.

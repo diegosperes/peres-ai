@@ -7,13 +7,11 @@ description: Use when reviewing test cases, test coverage, assertions, mocks, re
 
 Review what the tests establish, not just whether they pass or mirror the
 implementation. Follow the dispatcher's
-[preference resolution](../SKILL.md#preference-resolution) and read the
-effective preference it supplies, if available. The adjacent
-[personal-preference.md](personal-preference.md) is a default, not proof of
-an installed user's effective preference. Report unavailable preferences
-without assuming their contents. Treat preferences as personal guidance, not
-universal requirements; consider applicable project guidance and report
-relevant conflicts.
+[guidance resolution](../SKILL.md#shared-guidance-and-resolution) and use its
+source-labeled effective decisions. Do not assume unavailable contents or treat
+central suggestions as personal preferences. Apply the stated precedence and
+report relevant conflicts and limitations for synthesis without unnecessary
+disclosure.
 
 1. Establish intended behavior from available requirements, contracts,
    regression evidence, and risks independently of the implementation. Note

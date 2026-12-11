@@ -30,8 +30,14 @@ Dispatch four independent `review` subagents in parallel, one per assignment:
 | --- | --- |
 | principles | [principles/reference.md](principles/reference.md) |
 | smells/refactoring | [smells-refactoring/reference.md](smells-refactoring/reference.md), with [catalog.md](smells-refactoring/catalog.md) when needed |
-| test cases | [test-cases/reference.md](test-cases/reference.md), with its applicable preference as resolved below |
-| style | [style/reference.md](style/reference.md), with its applicable preference as resolved below |
+| test cases | [test-cases/reference.md](test-cases/reference.md) |
+| style | [style/reference.md](style/reference.md) |
+
+Resolve guidance once per review as described below, then supply each worker
+the central guidance, relevant project conventions, shared personal guidance,
+and only that worker's matching specialist personal guidance. Label each source
+and its effective decisions, conflicts and limitations. Supply only content
+relevant to that worker's assignment; do not expose unrelated personal content.
 
 Each dispatch must explicitly identify it as a **specialist worker**, its one
 assignment, relevant supporting material and preference state, the request,
@@ -54,42 +60,66 @@ dispatch, relevant material access, or a required worker is unavailable or
 cannot be used safely, stop and report the limitation; do not claim the
 four-reviewer review completed. Never recursively dispatch from a worker.
 
-## Preference resolution
+## Shared guidance and resolution
 
-For each of style and test cases, consider its legacy installed
-`review-code-<specialist>/personal-preference.md` and its new installed
-`review-code/<specialist>/personal-preference.md`. Inspect applicable
-discovery/configuration locations without exposing preference contents in a
-conflict report. An ambiguous location, inaccessible file, or uncertain
-effective read is not proof that a file is absent or in use.
+Resolve these sources once for the review, before dispatch or the design route:
 
-- **Old only:** preserve it. Do not copy it without specific authorization or
-  overwrite anything. Migration is incomplete until the effective read is
-  verified in a separately authorized migration; do not claim it was used.
-- **New only:** preserve and use the new file when its effective read is
-  established; verify that read during separately authorized migration.
-- **Both identical:** preserve both and use the new file when its effective
-  read is established; obtain consent before retiring the old one.
-- **Both different:** preserve both, report the conflict without their
-  contents, and require the user's decision. Block the affected route until
-  the conflict is resolved and the effective read verified.
-- **Neither:** do not fabricate preferences or claim a preference was read;
-  report the limitation and follow the specialist's no-preference guidance.
+1. **Mandatory central guidance:** this skill's route, evidence, worker-scope,
+   conflict-reporting and synthesis requirements, including Review's applicable
+   impact, confidence and verdict policy, and the binding safety and evidence
+   safeguards in the applicable specialist references. In particular, recommend
+   test deletion or consolidation only when evidence supports retaining required
+   distinct coverage; if significance is unknown, seek evidence or suggest
+   characterization rather than claiming removal is safe. These safeguards
+   override conflicting preferences and conventions; contextual suggestions in
+   specialist references remain nonmandatory.
+2. **Specialist personal guidance:** the matching optional file under
+   `~/.config/opencode/review-code/specialists/`: `style.md`,
+   `test-cases.md`, `principles.md`, `smells-refactoring.md`, or
+   `design-patterns.md`, respectively.
+3. **Shared personal guidance:** optional
+   `~/.config/opencode/review-code/shared.md`.
+4. **Project conventions:** relevant evidenced project instructions, formatter
+   and linter configuration, and conventions in the reviewed code.
+5. **Nonmandatory central guidance:** the contextual suggestions below. These
+   are not user preferences or universal requirements.
 
-When a preference exists but its effective read cannot be established, block
-the affected route and report the limitation rather than claiming it was used
-or silently disregarding it. Do not silently fall
-back to repository defaults over an installed customization. Before any live
-migration, inventory entries and customizations, obtain specific authorization,
-preserve recoverable copies outside discovery, and verify before retiring
-anything; if safe preservation or verification is impossible, report migration
-incomplete. This skill does not itself authorize live changes.
+For conflicts, precedence is mandatory central > matching specialist personal >
+shared personal > project conventions > nonmandatory central guidance.
+Resolve each applicable rule at its highest priority, preserving source identity.
+Report relevant conflicting sources and the effective decision in the
+synthesized review, without unnecessarily disclosing personal content. If
+equal-priority labeled migrated content conflicts, ignore the conflicting
+rules and report their sources and the unresolved decision; do not pick a
+winner. Apply nonconflicting rules normally.
+
+Missing optional files are normal: do not invent preferences or report their
+absence as an error. If an optional source is unreadable or its meaning or
+applicability is ambiguous, report the limitation, ignore its unresolved rules,
+and continue with resolvable guidance. Do not claim an unreadable source was
+used. The synthesized review must flag missing context and any unresolved
+guidance that limits confidence. Do not mutate or migrate personal files as
+part of review.
+
+### Nonmandatory central suggestions
+
+- For Go, `gofmt`, idiomatic MixedCaps names, and short, clear package names
+  can aid consistency. For Python, four-space indentation, grouped imports,
+  `snake_case` functions and variables, and `CapWords` classes can help;
+  a 79-character line limit is one possible convention, not a requirement.
+- Straight-line tests can make intent easier to follow; deterministic
+  synchronization or controllable time can avoid flaky time-based sleeps.
+  Judge these suggestions in context, not as personal or mandatory rules.
 
 ## Forge plan or design route
 
 For a Forge plan or design without code, read
 [design-patterns/reference.md](design-patterns/reference.md) for the
-`review-code-design-patterns` perspective. Apply it to the supplied plan or
+`review-code-design-patterns` perspective. Resolve the same central, relevant
+project, shared personal and matching `specialists/design-patterns.md` sources
+once and supply their source-labeled effective decisions and limitations to
+the applicable reviewer; do not send other specialists' personal guidance.
+Apply the perspective to the supplied plan or
 design without launching the four code reviewers or inventing code. Retain
 Forge's independent review, exact-plan approval, publication gates, and
 Review's single synthesized verdict. If the design material cannot be read,

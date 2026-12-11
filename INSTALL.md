@@ -6,6 +6,40 @@ assumed checkout location. Explain proposed changes and outcomes to the user.
 Do not install anything, update software, overwrite an agent or skill, or change a
 conflicting configuration value without the specific consent described below.
 
+## Installation routes
+
+The numbered steps are a **guided, manual** installation; the assistant must
+perform the steps and obtain the specified consent. Alternatively, on a
+supported POSIX shell, the user can run `sh install.sh` from this repository.
+The script copies agents and skills and deletes the four old preference files
+described below after confirmation; it does **not** migrate their contents,
+merge OpenCode configuration, install Superpowers, reload OpenCode, or perform
+the guided verification. Those remain separate manual steps with their applicable consent.
+
+Before its single confirmation, the script lists agent and skill destinations
+and all four preference paths. Deletion is permanent, with no backup; old
+installed skills may lose preferences. Declining or EOF cancels without changes.
+The script skips existing agent files and skill directories, checks unsafe paths,
+and stops on errors. It does not roll back; failures can leave partial results.
+It reports item status for agent or skill copy failures.
+
+If the shell installer skips an existing `review-code` skill, it reports the
+installation as incomplete. If it removed old personal guidance but did not
+establish the updated skill, it also reports that the updated skill is needed
+to use the new shared and specialist preference paths. Follow the guided skill
+steps below to assess a manual update: obtain separate per-file consent for
+eligible maintained files, preserve customizations, and never automatically
+overwrite them. The installer does not perform that update.
+
+An interrupted agent publication can leave the installed agent hardlinked to
+an `.install.*` staging file. A retry rejects the hardlink and, when it finds
+matching inode metadata, reports the exact possible staging file path. Preserve
+the destination and all other files. Inspect that path and confirm it is only a
+redundant link to the destination; if certain and authorized, unlink only that
+staging file, then remove its directory only if empty. Never recursively delete
+the staging directory. If uncertain, preserve everything and seek help before
+retrying. Other hardlinks remain unsafe and are not automatically removed.
+
 ## 1. Inspect before changing anything
 
 1. Identify the operating system, home directory, repository root, and OpenCode
@@ -70,10 +104,13 @@ git push or PR comment can be delegated without a plan; credentials and
 capability must not be assumed. Search remains evidence-only, Plan tool-free,
 Review read-only, and Build works within supplied authorization and ownership.
 
-For **each** same-name destination that already exists, ask before overwriting,
-even if it appears identical. If permission is denied or unavailable, leave it
-untouched and report that the installation is incomplete. Preserve all other
-files. Never modify the source definitions.
+Always preserve customized agent files; never overwrite them, even with consent.
+If a same-name destination cannot safely be distinguished from a customization,
+skip it and report the installation as incomplete. For each existing file
+established to be non-custom and maintained, obtain specific consent before
+overwriting, even if it appears identical. If consent is denied or unavailable,
+leave it untouched and report the installation as incomplete. Preserve all
+other files. Never modify the source definitions.
 
 ## 3. Copy the skills
 
@@ -88,30 +125,27 @@ skill directory rather than copying it blindly.
 
 For each discovered skill:
 
-1. Create `~/.config/opencode/skills/<skill-name>/` if absent. Before
-   overwriting an existing destination file or directory, ask, even if it
-   appears identical. If permission is denied or unavailable, leave that
-   entry untouched and report the installation as incomplete. If an existing
-   skill directory is left untouched, do not add files inside it. Consent to
-   modify a directory does not by itself authorize overwriting any existing
-   file. Before overwriting each existing file, obtain specific consent for
-   that file unless it was explicitly included in the consent already given.
-   If that file's overwrite is denied or unavailable, leave it untouched and
-   report the installation as incomplete.
+1. Create `~/.config/opencode/skills/<skill-name>/` if absent. Always preserve
+   customized files; never overwrite them, even with consent. If a file cannot
+   be distinguished safely from a customization, skip it and report the
+   installation as incomplete. For each existing file established to be
+   non-custom and maintained, obtain specific consent before overwriting it,
+   even if it appears identical. If consent is denied or unavailable, leave it
+   untouched and report the installation as incomplete. Do not replace or remove
+   an existing directory to update its contents; consent to modify a directory
+   does not authorize overwriting any file. If an existing skill directory is
+   left untouched, do not add files inside it.
 2. Copy the contents of `skills/<skill-name>/` into that directory, including
    supporting files and subdirectories, not only `SKILL.md`, subject to the
-   consent rule above and the preference exception below. Skills may link to
-   supporting files by relative path; verify those links after installation and
-   report any intentionally absent preference links. Preserve all other skills
-   and files.
-3. Apply the review-code migration and preference rules below before copying
-   its files. Never overwrite an existing preference, including an empty one,
-   even with consent to overwrite other files or its containing directory.
-   Copy around existing files; do not replace or remove their containing
-   directories.
+   consent rule above and the preference rules below. Skills may link to
+   supporting files by relative path; verify those links after installation.
+   Preserve all other skills and files.
+3. Apply the review-code deletion and preference rules below before copying
+   its files. Preserve personal customizations, including empty preferences;
+   do not replace or remove their containing directories.
 4. Copy, never move or link, the files. Never modify the source skill.
 
-### Review-code migration and preferences
+### Review-code deletion and preferences
 
 `review-code` is one discoverable skill. Its `principles`, `design-patterns`,
 `smells-refactoring`, `test-cases`, and `style` directories are supporting
@@ -122,47 +156,49 @@ locations for old `review-code-principles`, `review-code-design-partners`,
 assume a missing entry at one location is absent everywhere. An inaccessible or
 ambiguous location is not proof of absence.
 
-For each of `style` and `test-cases`, compare the old installed
-`review-code-<specialist>/personal-preference.md` with the new installed
-`review-code/<specialist>/personal-preference.md` in the applicable locations.
-Compare without disclosing preference contents in reports. Preserve both paths
-and apply these cases independently:
+Personal guidance lives outside installed skill directories:
 
-- **Old only:** preserve it. Copy to the new path only with separate specific
-  authority and only if the destination remains absent; never overwrite.
-- **New only:** preserve it. Use it only once its effective read is verified.
-- **Both identical:** preserve both. Use the new file only once its effective
-  read is verified; retiring an old entry requires the safeguards below.
-- **Both different:** preserve both, report the conflict without contents, ask
-  the user to decide, and block the affected code-review route until resolved
-  and its effective read verified.
-- **Neither:** leave the preference paths absent; do not copy a repository
-  default there or fabricate a user preference. Report the limitation and
-  follow the specialist's no-preference guidance.
+- `~/.config/opencode/review-code/shared.md` applies across specialists.
+- `~/.config/opencode/review-code/specialists/style.md`, `test-cases.md`,
+  `principles.md`, `smells-refactoring.md`, and `design-patterns.md` apply to
+  their matching specialists.
 
-An existing file or repository default is not by itself evidence of a user's
-preference. Do not copy a repository default to an absent new preference path
-in place of an old preference or silently substitute it for a customization.
-If a preference exists but its effective read is uncertain, block the affected
-code-review route rather than claiming it was read or ignoring it. Effective
-reads and live discovery remain unverified until a separately authorized
-migration verifies them.
+These files are optional; do not invent preferences or install repository
+defaults as personal guidance. Resolution is mandatory central guidance >
+matching specialist personal guidance > shared personal guidance > evidenced
+project conventions > nonmandatory central suggestions. Report relevant
+conflicting sources and the effective decision without unnecessarily revealing
+personal content. Unreadable sources
+and rules whose meaning or applicability is ambiguous are reported as
+limitations; ignore unresolved rules and apply resolvable guidance normally.
 
-Do not remove old discovery entries automatically. Before retiring any entry,
-obtain separate specific user consent and make and verify a full recoverable
-copy at a user-approved location outside discovery, including customizations.
-Verify the intended new installation and preservation before removal; if
-inventory, safe preservation, consent, or verification is unavailable, preserve
-the old entry and report migration incomplete. Installation consent alone does
-not authorize migration, removal, or overwriting preferences.
+For both routes, the only old preference files targeted are, for each of
+`style` and `test-cases` under `~/.config/opencode/`:
+
+- `skills/review-code-<specialist>/personal-preference.md`
+- `skills/review-code/<specialist>/personal-preference.md`
+
+Before the guided route deletes any, explicitly list all four paths and obtain
+consent. Warn that deletion is permanent, there is no backup, and old installed
+skills may lose preferences. If declined or unavailable, do not delete them.
+Never read, copy, back up, or migrate their contents. Delete only those regular,
+safe files that exist; preserve all other files, including new personal guidance
+and old skill directories. Reject symlinks, hardlinks, special files and unsafe
+path components; stop and report any deletion error. Missing files are harmless.
+The shell route performs the same deletion after its confirmation. Concurrent
+path changes can defeat metadata checks; avoid running during concurrent changes.
+
+An existing `review-code/specialists/.migration-<specialist>.pending` from an
+earlier unshipped version is unresolved. Preserve the journal, destination and
+remaining sources; do not inspect or change the journal. Stop and seek authorized
+manual reconciliation before retrying. Effective reads and live discovery are
+not established merely by copying; report them as unverified if not checked.
 
 After copying, confirm that each installed skill directory contains its
 `SKILL.md` and that every relative link in that file resolves inside the
-installed skill directory. Check supporting-file links too; report intentionally
-absent preference files and their unresolved links as limitations, rather than
-creating preferences to make the links resolve. Report each skill discovered,
-the files copied, and any overwrite or migration that was approved, skipped,
-or left incomplete.
+installed skill directory. Check supporting-file links too. Report each skill
+discovered, the files copied, and any overwrite or deletion that was
+approved, skipped, or left incomplete.
 
 ## 4. Merge the configuration
 
@@ -247,8 +283,7 @@ debug agents`, all five discovered agents (`orchestro`, `search`, `plan`,
 skill tool; if authorized and feasible, test actual invocation. Confirm the
 native skill tool lists every copied skill by its ID (not its display name),
 including at least one skill that has supporting files, and verify that its
-relative links resolve after installation, reporting any intentionally absent
-preference links as limitations. Separately authorized migration must verify
+relative links resolve after installation. If authorized and feasible, check
 effective preference reads and live discovery, including whether old entries
 remain discoverable; otherwise report both as unverified. Preserve credentials
 and do not print raw configuration or logs.

@@ -32,6 +32,35 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
   put() { mkdir -p "$(dirname "$1")"; printf '%s\n' "$2" > "$1"; }
   contains() { [ -f "$1" ] && grep -Fq "$2" "$1"; }
   case "$MIGRATION_CASE" in
+    general-fresh|general-skip)
+      # Use the actual bundled files in an otherwise synthetic source tree.
+      # Missing source files or a copy that omits one must fail this case.
+      : > "$T/out"
+      for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principles/general-preferences.md smells-refactoring/general-preferences.md design-patterns/general-preferences.md; do
+        [ -f "$ROOT/skills/review-code/$relative" ] || fail "missing bundled general guidance: $relative"
+        cp "$ROOT/skills/review-code/$relative" "$T/repo/skills/review-code/$relative"
+      done
+      if [ "$MIGRATION_CASE" = general-skip ]; then
+        put "$D/skills/review-code/SKILL.md" EXISTING_SKILL
+        put "$D/skills/review-code/style/general-preferences.md" EXISTING_GENERAL
+        put "$P/shared.md" PERSONAL_SHARED
+        put "$P/specialists/style.md" PERSONAL_STYLE
+      fi
+      run y || fail 'general guidance installation failed'
+      if [ "$MIGRATION_CASE" = general-fresh ]; then
+        for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principles/general-preferences.md smells-refactoring/general-preferences.md design-patterns/general-preferences.md; do
+          cmp -s "$ROOT/skills/review-code/$relative" "$D/skills/review-code/$relative" || fail "bundled general guidance not copied: $relative"
+        done
+      else
+        contains "$D/skills/review-code/SKILL.md" EXISTING_SKILL || fail 'existing skill changed'
+        contains "$D/skills/review-code/style/general-preferences.md" EXISTING_GENERAL || fail 'existing general guidance changed'
+        for relative in general-preferences.md test-cases/general-preferences.md principles/general-preferences.md smells-refactoring/general-preferences.md design-patterns/general-preferences.md; do
+          [ ! -e "$D/skills/review-code/$relative" ] || fail "general guidance added to skipped skill: $relative"
+        done
+        contains "$P/shared.md" PERSONAL_SHARED && contains "$P/specialists/style.md" PERSONAL_STYLE || fail 'personal guidance changed'
+        grep -Fq 'Skipped existing skill directory:' "$T/out" && grep -Fq 'INCOMPLETE:' "$T/out" || fail 'skipped review skill not reported incomplete'
+      fi
+      ;;
     agent-link-interrupt)
       mkdir -p "$D/agents" "$T/bin"
       put "$D/agents/unrelated.md" UNRELATED_AGENT
@@ -170,7 +199,7 @@ PROFILE
   exit 0
 fi
 status=0
-for case_name in agent-link-interrupt agent-copy-failure pending pending-test-cases custom skill-copy-failure; do
+for case_name in agent-link-interrupt agent-copy-failure pending pending-test-cases custom skill-copy-failure general-fresh general-skip; do
   MIGRATION_CASE="$case_name" sh "$ROOT/tests/install-test.sh" || status=1
 done
 (

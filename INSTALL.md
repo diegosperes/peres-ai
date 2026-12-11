@@ -160,13 +160,21 @@ Personal guidance lives outside installed skill directories:
   their matching specialists.
 
 These files are optional; do not invent preferences or install repository
-defaults as personal guidance. Resolution is mandatory central guidance >
+defaults as personal guidance. Bundled `review-code/general-preferences.md`
+and each specialist's `general-preferences.md` provide separate contextual
+general guidance, not personal preferences. Resolution is mandatory central guidance >
 matching specialist personal guidance > shared personal guidance > evidenced
-project conventions > nonmandatory central suggestions. Report relevant
+project conventions > matching specialist general guidance > shared general
+guidance. Merge nonconflicting applicable rules, keeping their sources labeled. Report relevant
 conflicting sources and the effective decision without unnecessarily revealing
 personal content. Unreadable sources
 and rules whose meaning or applicability is ambiguous are reported as
 limitations; ignore unresolved rules and apply resolvable guidance normally.
+
+The shell installer copies the bundled general files with a fresh skill, but
+skips the whole existing `review-code` directory and reports the update
+incomplete; it does not add the new files to that directory. Use the guided
+per-file consent and customization safeguards above for any manual update.
 
 An existing `review-code/specialists/.migration-<specialist>.pending` from an
 earlier unshipped version is unresolved. Preserve the journal, destination and

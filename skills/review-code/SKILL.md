@@ -34,8 +34,9 @@ Dispatch four independent `review` subagents in parallel, one per assignment:
 | style | [style/reference.md](style/reference.md) |
 
 Resolve guidance once per review as described below, then supply each worker
-the central guidance, relevant project conventions, shared personal guidance,
-and only that worker's matching specialist personal guidance. Label each source
+the mandatory guidance, relevant project conventions, shared personal and
+shared general guidance, and only that worker's matching specialist personal
+and general guidance. Label each source
 and its effective decisions, conflicts and limitations. Supply only content
 relevant to that worker's assignment; do not expose unrelated personal content.
 
@@ -81,43 +82,46 @@ Resolve these sources once for the review, before dispatch or the design route:
    `~/.config/opencode/review-code/shared.md`.
 4. **Project conventions:** relevant evidenced project instructions, formatter
    and linter configuration, and conventions in the reviewed code.
-5. **Nonmandatory central guidance:** the contextual suggestions below. These
-   are not user preferences or universal requirements.
+5. **Specialist general guidance:** the matching bundled file:
+   [principles](principles/general-preferences.md),
+   [smells/refactoring](smells-refactoring/general-preferences.md),
+   [test cases](test-cases/general-preferences.md),
+   [style](style/general-preferences.md), or
+   [design patterns](design-patterns/general-preferences.md).
+6. **Shared general guidance:** [general-preferences.md](general-preferences.md).
+   General guidance is contextual, not personal preference or a universal
+   requirement.
 
 For conflicts, precedence is mandatory central > matching specialist personal >
-shared personal > project conventions > nonmandatory central guidance.
-Resolve each applicable rule at its highest priority, preserving source identity.
+shared personal > evidenced project conventions > matching specialist general >
+shared general. Merge all nonconflicting applicable rules from every tier,
+preserving source identity; resolve conflicting rules at their highest priority.
+Personal guidance takes precedence over general guidance, with matching
+specialist guidance ahead of shared guidance within each layer.
 Report relevant conflicting sources and the effective decision in the
 synthesized review, without disclosing personal preference contents. If
 equal-priority labeled migrated content conflicts, ignore the conflicting
 rules and report their sources and the unresolved decision; do not pick a
 winner. Apply nonconflicting rules normally.
 
-Missing optional files are normal: do not invent preferences or report their
-absence as an error. If an optional source is unreadable or its meaning or
-applicability is ambiguous, report the limitation, ignore its unresolved rules,
-and continue with resolvable guidance. Do not claim an unreadable source was
-used. The synthesized review must flag missing context and any unresolved
+Missing optional personal files are normal: do not invent preferences or report
+their absence as an error. Read the relevant bundled general files; if a
+bundled file is missing or any applicable source is unreadable or its meaning
+or applicability is ambiguous, report the limitation, ignore its unresolved
+rules, and continue with resolvable guidance. Do not claim an unreadable source
+was used. The synthesized review must flag missing context and any unresolved
 guidance that limits confidence. Do not mutate or migrate personal files as
 part of review.
-
-### Nonmandatory central suggestions
-
-- For Go, `gofmt`, idiomatic MixedCaps names, and short, clear package names
-  can aid consistency. For Python, four-space indentation, grouped imports,
-  `snake_case` functions and variables, and `CapWords` classes can help;
-  a 79-character line limit is one possible convention, not a requirement.
-- Straight-line tests can make intent easier to follow; deterministic
-  synchronization or controllable time can avoid flaky time-based sleeps.
-  Judge these suggestions in context, not as personal or mandatory rules.
 
 ## Forge plan or design route
 
 For a Forge plan or design without code, read
 [design-patterns/reference.md](design-patterns/reference.md) for the
-`review-code-design-patterns` perspective. Resolve the same central, relevant
-project, shared personal and matching `specialists/design-patterns.md` sources
-once and supply their source-labeled effective decisions and limitations to
+`review-code-design-patterns` perspective. Resolve mandatory guidance, relevant
+project conventions, shared personal, matching `specialists/design-patterns.md`
+personal, [shared general](general-preferences.md) and matching
+[design-patterns general](design-patterns/general-preferences.md) sources
+once and supply their relevant source-labeled effective decisions and limitations to
 the applicable reviewer; do not send other specialists' personal guidance.
 Apply the perspective to the supplied plan or
 design without launching the four code reviewers or inventing code. Retain

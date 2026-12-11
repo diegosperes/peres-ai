@@ -11,22 +11,18 @@ conflicting configuration value without the specific consent described below.
 The numbered steps are a **guided, manual** installation; the assistant must
 perform the steps and obtain the specified consent. Alternatively, on a
 supported POSIX shell, the user can run `sh install.sh` from this repository.
-The script copies agents and skills and deletes the four old preference files
-described below after confirmation; it does **not** migrate their contents,
+The script copies agents and skills after confirmation; it does **not**
 merge OpenCode configuration, install Superpowers, reload OpenCode, or perform
 the guided verification. Those remain separate manual steps with their applicable consent.
 
-Before its single confirmation, the script lists agent and skill destinations
-and all four preference paths. Deletion is permanent, with no backup; old
-installed skills may lose preferences. Declining or EOF cancels without changes.
+Before its single confirmation, the script lists agent and skill destinations.
+Declining or EOF cancels without changes.
 The script skips existing agent files and skill directories, checks unsafe paths,
 and stops on errors. It does not roll back; failures can leave partial results.
 It reports item status for agent or skill copy failures.
 
 If the shell installer skips an existing `review-code` skill, it reports the
-installation as incomplete. If it removed old personal guidance but did not
-establish the updated skill, it also reports that the updated skill is needed
-to use the new shared and specialist preference paths. Follow the guided skill
+installation as incomplete. Follow the guided skill
 steps below to assess a manual update: obtain separate per-file consent for
 eligible maintained files, preserve customizations, and never automatically
 overwrite them. The installer does not perform that update.
@@ -140,12 +136,12 @@ For each discovered skill:
    consent rule above and the preference rules below. Skills may link to
    supporting files by relative path; verify those links after installation.
    Preserve all other skills and files.
-3. Apply the review-code deletion and preference rules below before copying
+3. Apply the review-code preference rules below before copying
    its files. Preserve personal customizations, including empty preferences;
    do not replace or remove their containing directories.
 4. Copy, never move or link, the files. Never modify the source skill.
 
-### Review-code deletion and preferences
+### Review-code preferences
 
 `review-code` is one discoverable skill. Its `principles`, `design-patterns`,
 `smells-refactoring`, `test-cases`, and `style` directories are supporting
@@ -171,22 +167,6 @@ conflicting sources and the effective decision without unnecessarily revealing
 personal content. Unreadable sources
 and rules whose meaning or applicability is ambiguous are reported as
 limitations; ignore unresolved rules and apply resolvable guidance normally.
-
-For both routes, the only old preference files targeted are, for each of
-`style` and `test-cases` under `~/.config/opencode/`:
-
-- `skills/review-code-<specialist>/personal-preference.md`
-- `skills/review-code/<specialist>/personal-preference.md`
-
-Before the guided route deletes any, explicitly list all four paths and obtain
-consent. Warn that deletion is permanent, there is no backup, and old installed
-skills may lose preferences. If declined or unavailable, do not delete them.
-Never read, copy, back up, or migrate their contents. Delete only those regular,
-safe files that exist; preserve all other files, including new personal guidance
-and old skill directories. Reject symlinks, hardlinks, special files and unsafe
-path components; stop and report any deletion error. Missing files are harmless.
-The shell route performs the same deletion after its confirmation. Concurrent
-path changes can defeat metadata checks; avoid running during concurrent changes.
 
 An existing `review-code/specialists/.migration-<specialist>.pending` from an
 earlier unshipped version is unresolved. Preserve the journal, destination and

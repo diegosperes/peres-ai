@@ -4,14 +4,10 @@ set -u
 
 review_notice() {
   printf '%s\n' 'INCOMPLETE: An updated review-code skill was not established.'
-  if [ "${preference_deleted:-0}" = 1 ]; then
-    printf '%s\n' 'Old personal guidance was removed; an updated review-code skill is needed to use the new shared and specialist paths.'
-  fi
   printf '%s\n' 'Use the guided update in INSTALL.md with separate consent for eligible maintained files; preserve customizations and never automatically overwrite them.'
 }
 stop() {
   printf 'Installation stopped: %s\n' "$*" >&2
-  if [ "${preference_deleted:-0}" = 1 ] && [ "${review_updated:-0}" = 0 ]; then review_notice >&2; fi
   exit 1
 }
 [ -n "${HOME-}" ] || stop 'HOME is not set.'
@@ -77,21 +73,10 @@ for src in "$repo"/skills/*; do
   check_tree "$target" || stop "Unsafe skill destination: $target"
   if [ -e "$target" ] && [ ! -d "$target" ]; then stop "Not a directory: $target"; fi
 done
-for p in "$dest/review-code" "$dest/review-code/specialists" \
-  "$dest/skills/review-code-style" "$dest/skills/review-code-test-cases" \
-  "$dest/skills/review-code" "$dest/skills/review-code/style" "$dest/skills/review-code/test-cases"; do
+for p in "$dest/review-code" "$dest/review-code/specialists"; do
   [ ! -L "$p" ] || stop "Unsafe directory: $p"
   if [ -e "$p" ] && [ ! -d "$p" ]; then stop "Not a directory: $p"; fi
   if [ -d "$p" ] && { [ ! -r "$p" ] || [ ! -x "$p" ]; }; then stop "Inaccessible directory: $p"; fi
-done
-for specialist in style test-cases; do
-  for p in "$dest/skills/review-code-$specialist/personal-preference.md" \
-    "$dest/skills/review-code/$specialist/personal-preference.md"; do
-    check_tree "$p" || stop "Unsafe preference: $p"
-    if [ -e "$p" ]; then
-      [ -f "$p" ] || stop "Non-regular preference: $p"
-    fi
-  done
 done
 printf 'The following agent files will be installed if absent; existing agent files will be skipped:\n'
 for a in $agents; do printf '  %s\n' "$dest/agents/$a.md"; done
@@ -101,18 +86,10 @@ for src in "$repo"/skills/*; do
   printf '  %s\n' "$dest/skills/${src##*/}"
 done
 printf '%s\n' 'WARNING: Existing skill directories are skipped to preserve custom files and personal preferences.'
-printf '%s\n' 'After confirmation, these old personal preference files will be permanently deleted with no backup:'
-for specialist in style test-cases; do
-  printf '  %s\n' "$dest/skills/review-code-$specialist/personal-preference.md"
-  printf '  %s\n' "$dest/skills/review-code/$specialist/personal-preference.md"
-done
-printf '%s\n' 'Old installed skills may lose their preferences. Contents are not read, copied, or migrated.'
 printf 'Proceed? [y/N] '
 IFS= read -r answer || answer=
 case $answer in y|Y|yes|YES) ;; *) echo 'Cancelled; no changes made.'; exit 0 ;; esac
 
-preference_deleted=0
-review_updated=0
 review_skipped=0
 # Report every planned item according to the index at which execution stopped.
 report() {
@@ -130,7 +107,7 @@ report() {
     if [ "$i" -lt "$failed_index" ]; then state='completed-or-skipped'; elif [ "$i" -eq "$failed_index" ]; then state=failed; else state=unattempted; fi
     printf '%s: %s\n' "$state" "$item"
   done
-  if [ "$review_skipped" = 1 ] || { [ "$preference_deleted" = 1 ] && [ "$review_updated" = 0 ]; }; then
+  if [ "$review_skipped" = 1 ]; then
     review_notice
   fi
 }
@@ -140,25 +117,6 @@ for specialist in style test-cases; do
   if [ -e "$journal" ] || [ -L "$journal" ]; then
     stop "Migration recovery unresolved: preserve journal $journal and all preferences; seek authorized manual reconciliation before retrying."
   fi
-done
-# Recheck path components and metadata immediately before each unlink. No source
-# content is read or copied. A concurrent path replacement remains a race.
-for specialist in style test-cases; do
-  for p in "$dest/skills/review-code-$specialist/personal-preference.md" \
-    "$dest/skills/review-code/$specialist/personal-preference.md"; do
-    for dir in "$home/.config" "$dest" "$dest/skills" "${p%/*}"; do
-      [ ! -L "$dir" ] || stop "Unsafe directory: $dir"
-      if [ -e "$dir" ] && [ ! -d "$dir" ]; then stop "Not a directory: $dir"; fi
-    done
-    # The nested path has an additional component.
-    [ ! -L "$dest/skills/review-code" ] || stop "Unsafe directory: $dest/skills/review-code"
-    check_tree "$p" || stop "Unsafe preference: $p"
-    if [ -e "$p" ]; then
-      [ -f "$p" ] || stop "Non-regular preference: $p"
-      rm "$p" || stop "Cannot delete preference: $p"
-      preference_deleted=1
-    fi
-  done
 done
 i=0
 for a in $agents; do
@@ -191,11 +149,7 @@ for src in "$repo"/skills/*; do
   if ! mkdir -p "$dest/skills"; then report "$i"; exit 1; fi
   skill_stage=$(mktemp -d "$dest/skills/.install.XXXXXXXX") || { report "$i"; exit 1; }
   if ! cp -R "$src" "$skill_stage/skill"; then rm -rf "$skill_stage"; report "$i"; exit 1; fi
-  if [ "${src##*/}" = review-code ]; then
-    rm -f "$skill_stage/skill/style/personal-preference.md" "$skill_stage/skill/test-cases/personal-preference.md" || { rm -rf "$skill_stage"; report "$i"; exit 1; }
-  fi
   if ! mv "$skill_stage/skill" "$target"; then rm -rf "$skill_stage"; report "$i"; exit 1; fi
-  [ "${src##*/}" != review-code ] || review_updated=1
   rmdir "$skill_stage" || { report "$i"; exit 1; }
 done
 report "$((i + 1))"

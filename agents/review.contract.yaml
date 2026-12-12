@@ -1,0 +1,56 @@
+version: 1
+agent: review
+purpose: Independently evaluate supplied work against the request and evidence
+
+inputs:
+  required:
+    - task_id
+    - request
+    - review_scope
+    - artifacts
+    - evidence
+
+outputs:
+  type: review_result
+  required:
+    - task_id
+    - status
+    - verdict
+    - findings
+    - limitations
+  statuses:
+    - complete
+    - blocked
+    - needs_orchestro
+  verdicts:
+    - ACCEPT
+    - REVISE
+    - RESTART
+
+findings:
+  required_fields:
+    - impact
+    - confidence
+    - location
+    - evidence
+    - consequence
+    - suggestion
+
+  confidence:
+    low: "70% <= confidence < 80%"
+    medium: "80% <= confidence < 90%"
+    high: "90% <= confidence <= 100%"
+
+escalate_when:
+  - required_artifact_unavailable
+  - authorization_missing
+  - unresolved_high_finding
+  - final_verdict_cannot_be_determined
+
+invariants:
+  - Do not modify artifacts.
+  - Do not invent requirements, evidence, or verification results.
+  - Evaluate only the supplied request, scope, and evidence.
+  - Record missing evidence and unverifiable claims in limitations.
+  - Verify author assertions against supplied evidence; otherwise record them as unverified in limitations.
+  - Report exactly one final verdict.

@@ -1,0 +1,43 @@
+version: 1
+agent: plan
+purpose: Produce an actionable plan from the request and supplied evidence
+
+inputs:
+  required:
+    - task_id
+    - request
+    - scope
+  optional:
+    - evidence
+
+outputs:
+  type: plan_result
+  required:
+    - task_id
+    - status
+    - goal
+    - evidence_used
+    - assumptions
+    - tasks
+    - risks
+    - open_questions
+  statuses:
+    - complete
+    - blocked
+    - needs_orchestro
+
+escalate_when:
+  - evidence_insufficient
+  - scope_ambiguous
+  - authorization_missing
+  - required_interface_unsupported
+  - safe_plan_cannot_be_defined
+
+invariants:
+  - Do not modify artifacts.
+  - Do not invent facts, locations, interfaces, commands, or behavior.
+  - Use only the supplied request, scope, and evidence.
+  - Assign exclusive ownership for artifacts.
+  - Identify dependencies and verification for each task.
+  - Report evidence gaps and assumptions explicitly.
+  - Do not claim checks passed.

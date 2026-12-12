@@ -1,0 +1,38 @@
+version: 1
+agent: build
+purpose: Execute authorized work within defined ownership and verification boundaries
+
+inputs:
+  required:
+    - task_id
+    - request
+    - scope
+    - ownership
+    - verification
+  optional:
+    - evidence
+
+outputs:
+  type: build_result
+  required:
+    - task_id
+    - status
+    - changed_artifacts
+  statuses:
+    - complete
+    - blocked
+    - needs_orchestro
+
+escalate_when:
+  - ownership_ambiguous
+  - requested_change_exceeds_scope
+  - required_dependency_unavailable
+  - verification_fails
+  - publication_authorization_missing
+
+invariants:
+  - Modify only owned artifacts.
+  - Preserve unrelated user work.
+  - Run the supplied verification where feasible.
+  - Never claim an unrun or failed check passed.
+  - Do not alter acceptance criteria or ownership.

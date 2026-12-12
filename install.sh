@@ -63,6 +63,26 @@ for a in $agents; do
   check_tree "$target" || { agent_recovery_hint; stop "Unsafe destination: $target"; }
   if [ -e "$target" ] && [ ! -f "$target" ]; then stop "Not a regular file: $target"; fi
 done
+contract_src=$repo/agents/search.contract.yaml
+[ -f "$contract_src" ] && [ ! -L "$contract_src" ] || stop "Missing or unsafe source: $contract_src"
+contract_target=$dest/agents/search.contract.yaml
+check_tree "$contract_target" || { agent_recovery_hint; stop "Unsafe destination: $contract_target"; }
+if [ -e "$contract_target" ] && [ ! -f "$contract_target" ]; then stop "Not a regular file: $contract_target"; fi
+review_contract_src=$repo/agents/review.contract.yaml
+[ -f "$review_contract_src" ] && [ ! -L "$review_contract_src" ] || stop "Missing or unsafe source: $review_contract_src"
+review_contract_target=$dest/agents/review.contract.yaml
+check_tree "$review_contract_target" || { agent_recovery_hint; stop "Unsafe destination: $review_contract_target"; }
+if [ -e "$review_contract_target" ] && [ ! -f "$review_contract_target" ]; then stop "Not a regular file: $review_contract_target"; fi
+build_contract_src=$repo/agents/build.contract.yaml
+[ -f "$build_contract_src" ] && [ ! -L "$build_contract_src" ] || stop "Missing or unsafe source: $build_contract_src"
+build_contract_target=$dest/agents/build.contract.yaml
+check_tree "$build_contract_target" || { agent_recovery_hint; stop "Unsafe destination: $build_contract_target"; }
+if [ -e "$build_contract_target" ] && [ ! -f "$build_contract_target" ]; then stop "Not a regular file: $build_contract_target"; fi
+plan_contract_src=$repo/agents/plan.contract.yaml
+[ -f "$plan_contract_src" ] && [ ! -L "$plan_contract_src" ] || stop "Missing or unsafe source: $plan_contract_src"
+plan_contract_target=$dest/agents/plan.contract.yaml
+check_tree "$plan_contract_target" || { agent_recovery_hint; stop "Unsafe destination: $plan_contract_target"; }
+if [ -e "$plan_contract_target" ] && [ ! -f "$plan_contract_target" ]; then stop "Not a regular file: $plan_contract_target"; fi
 for src in "$repo"/skills/*; do
   [ -e "$src" ] || [ -L "$src" ] || continue
   [ ! -L "$src" ] || stop "Unsafe skill source symlink: $src"
@@ -80,6 +100,14 @@ for p in "$dest/review-code" "$dest/review-code/specialists"; do
 done
 printf 'The following agent files will be installed if absent; existing agent files will be skipped:\n'
 for a in $agents; do printf '  %s\n' "$dest/agents/$a.md"; done
+printf 'The Search behavioral contract will be installed if absent; an existing contract will be skipped:\n'
+printf '  %s\n' "$contract_target"
+printf 'The Review behavioral contract will be installed if absent; an existing contract will be skipped:\n'
+printf '  %s\n' "$review_contract_target"
+printf 'The Build behavioral contract will be installed if absent; an existing contract will be skipped:\n'
+printf '  %s\n' "$build_contract_target"
+printf 'The Plan behavioral contract will be installed if absent; an existing contract will be skipped:\n'
+printf '  %s\n' "$plan_contract_target"
 printf 'The following skill directories will be installed or skipped if already present:\n'
 for src in "$repo"/skills/*; do
   [ -d "$src" ] && [ -f "$src/SKILL.md" ] || continue
@@ -101,6 +129,18 @@ report() {
     if [ "$i" -lt "$failed_index" ]; then state='completed-or-skipped'; elif [ "$i" -eq "$failed_index" ]; then state=failed; else state=unattempted; fi
     printf '%s: %s\n' "$state" "$item"
   done
+  i=$((i + 1)); item=$contract_target
+  if [ "$i" -lt "$failed_index" ]; then state='completed-or-skipped'; elif [ "$i" -eq "$failed_index" ]; then state=failed; else state=unattempted; fi
+  printf '%s: %s\n' "$state" "$item"
+  i=$((i + 1)); item=$review_contract_target
+  if [ "$i" -lt "$failed_index" ]; then state='completed-or-skipped'; elif [ "$i" -eq "$failed_index" ]; then state=failed; else state=unattempted; fi
+  printf '%s: %s\n' "$state" "$item"
+  i=$((i + 1)); item=$build_contract_target
+  if [ "$i" -lt "$failed_index" ]; then state='completed-or-skipped'; elif [ "$i" -eq "$failed_index" ]; then state=failed; else state=unattempted; fi
+  printf '%s: %s\n' "$state" "$item"
+  i=$((i + 1)); item=$plan_contract_target
+  if [ "$i" -lt "$failed_index" ]; then state='completed-or-skipped'; elif [ "$i" -eq "$failed_index" ]; then state=failed; else state=unattempted; fi
+  printf '%s: %s\n' "$state" "$item"
   for src in "$repo"/skills/*; do
     [ -d "$src" ] && [ -f "$src/SKILL.md" ] || continue
     i=$((i + 1)); item=$dest/skills/${src##*/}
@@ -138,6 +178,62 @@ for a in $agents; do
   fi
   if ! rm -rf "$agent_stage"; then report "$i"; exit 1; fi
 done
+i=$((i + 1))
+if [ -e "$contract_target" ] || [ -L "$contract_target" ]; then
+  printf 'Skipped existing Search contract: %s\n' "$contract_target"
+else
+  if ! mkdir -p "$dest/agents"; then report "$i"; exit 1; fi
+  contract_stage=$(mktemp -d "$dest/agents/.install.XXXXXXXX") || { report "$i"; exit 1; }
+  if ! cp "$contract_src" "$contract_stage/contract"; then
+    rm -rf "$contract_stage"; report "$i"; exit 1
+  fi
+  if ! link "$contract_stage/contract" "$contract_target"; then
+    rm -rf "$contract_stage"; report "$i"; exit 1
+  fi
+  if ! rm -rf "$contract_stage"; then report "$i"; exit 1; fi
+fi
+i=$((i + 1))
+if [ -e "$review_contract_target" ] || [ -L "$review_contract_target" ]; then
+  printf 'Skipped existing Review contract: %s\n' "$review_contract_target"
+else
+  if ! mkdir -p "$dest/agents"; then report "$i"; exit 1; fi
+  review_contract_stage=$(mktemp -d "$dest/agents/.install.XXXXXXXX") || { report "$i"; exit 1; }
+  if ! cp "$review_contract_src" "$review_contract_stage/contract"; then
+    rm -rf "$review_contract_stage"; report "$i"; exit 1
+  fi
+  if ! link "$review_contract_stage/contract" "$review_contract_target"; then
+    rm -rf "$review_contract_stage"; report "$i"; exit 1
+  fi
+  if ! rm -rf "$review_contract_stage"; then report "$i"; exit 1; fi
+fi
+i=$((i + 1))
+if [ -e "$build_contract_target" ] || [ -L "$build_contract_target" ]; then
+  printf 'Skipped existing Build contract: %s\n' "$build_contract_target"
+else
+  if ! mkdir -p "$dest/agents"; then report "$i"; exit 1; fi
+  build_contract_stage=$(mktemp -d "$dest/agents/.install.XXXXXXXX") || { report "$i"; exit 1; }
+  if ! cp "$build_contract_src" "$build_contract_stage/contract"; then
+    rm -rf "$build_contract_stage"; report "$i"; exit 1
+  fi
+  if ! link "$build_contract_stage/contract" "$build_contract_target"; then
+    rm -rf "$build_contract_stage"; report "$i"; exit 1
+  fi
+  if ! rm -rf "$build_contract_stage"; then report "$i"; exit 1; fi
+fi
+i=$((i + 1))
+if [ -e "$plan_contract_target" ] || [ -L "$plan_contract_target" ]; then
+  printf 'Skipped existing Plan contract: %s\n' "$plan_contract_target"
+else
+  if ! mkdir -p "$dest/agents"; then report "$i"; exit 1; fi
+  plan_contract_stage=$(mktemp -d "$dest/agents/.install.XXXXXXXX") || { report "$i"; exit 1; }
+  if ! cp "$plan_contract_src" "$plan_contract_stage/contract"; then
+    rm -rf "$plan_contract_stage"; report "$i"; exit 1
+  fi
+  if ! link "$plan_contract_stage/contract" "$plan_contract_target"; then
+    rm -rf "$plan_contract_stage"; report "$i"; exit 1
+  fi
+  if ! rm -rf "$plan_contract_stage"; then report "$i"; exit 1; fi
+fi
 for src in "$repo"/skills/*; do
   [ -d "$src" ] && [ -f "$src/SKILL.md" ] || continue
   i=$((i + 1)); target=$dest/skills/${src##*/}

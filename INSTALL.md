@@ -15,11 +15,13 @@ The script copies agents and skills after confirmation; it does **not**
 merge OpenCode configuration, install Superpowers, reload OpenCode, or perform
 the guided verification. Those remain separate manual steps with their applicable consent.
 
-Before its single confirmation, the script lists agent and skill destinations.
+Before its single confirmation, the script lists agent, contract, and skill
+destinations.
 Declining or EOF cancels without changes.
 The script skips existing agent files and skill directories, checks unsafe paths,
 and stops on errors. It does not roll back; failures can leave partial results.
-It reports item status for agent or skill copy failures.
+It reports planned, skipped, completed, failed, and unattempted item status for
+agent, contract, and skill installation.
 
 If the shell installer skips an existing `review-code` skill, it reports the
 installation as incomplete. Follow the guided skill
@@ -81,6 +83,12 @@ Create `~/.config/opencode/agents` if absent. Copy, don't move or link, these
 five files from this repository's `agents/` to that directory:
 
 `orchestro.md`, `search.md`, `plan.md`, `review.md`, and `build.md`.
+
+The Search, Review, Build, and Plan behavioral contracts,
+`search.contract.yaml`, `review.contract.yaml`, `build.contract.yaml`, and
+`plan.contract.yaml`, are copied alongside their agent files as separate
+maintained artifacts. Preserve them separately from the agent files; the
+installer skips existing contracts to preserve customizations.
 
 `orchestro` is the primary entry point and required default agent. It is
 read-only and can route bounded requests directly to `search`, `plan`,

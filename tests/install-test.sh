@@ -7,6 +7,26 @@ trap 'rm -rf "$T"' EXIT HUP INT TERM
 mkdir -p "$T/repo/agents" "$T/repo/skills/space skill" "$T/repo/skills/fresh/nested" "$T/home" "$T/work"
 cp "$ROOT/install.sh" "$T/repo/install.sh"
 for a in orchestro search plan review build; do printf 'new %s\n' "$a" > "$T/repo/agents/$a.md"; done
+cat > "$T/repo/agents/search.contract.yaml" <<'CONTRACT'
+version: 1
+agent: search
+purpose: test contract
+CONTRACT
+cat > "$T/repo/agents/review.contract.yaml" <<'CONTRACT'
+version: 1
+agent: review
+purpose: test review contract
+CONTRACT
+cat > "$T/repo/agents/build.contract.yaml" <<'CONTRACT'
+version: 1
+agent: build
+purpose: test build contract
+CONTRACT
+cat > "$T/repo/agents/plan.contract.yaml" <<'CONTRACT'
+version: 1
+agent: plan
+purpose: test plan contract
+CONTRACT
 printf 'skill\n' > "$T/repo/skills/space skill/SKILL.md"
 printf 'repository preference\n' > "$T/repo/skills/space skill/personal-preference.md"
 printf 'fresh skill\n' > "$T/repo/skills/fresh/SKILL.md"
@@ -15,6 +35,109 @@ run() {
   (cd "$T/work"; printf '%s\n' "$1" | HOME="$T/home" sh "$T/repo/install.sh") >"$T/out" 2>&1
 }
 fail() { echo "FAIL: $*"; cat "$T/out"; exit 1; }
+assert_review_contract_line() {
+  grep -Fqx "$1" "$ROOT/agents/review.contract.yaml" || fail "Review contract missing: $1"
+}
+assert_review_contract_line 'version: 1'
+assert_review_contract_line 'agent: review'
+assert_review_contract_line '  type: review_result'
+assert_review_contract_line '    - review_scope'
+assert_review_contract_line '    - limitations'
+assert_review_contract_line '    - needs_orchestro'
+assert_review_contract_line '    - RESTART'
+assert_review_contract_line '    - suggestion'
+assert_review_contract_line '    low: "70% <= confidence < 80%"'
+assert_review_contract_line '    medium: "80% <= confidence < 90%"'
+assert_review_contract_line '    high: "90% <= confidence <= 100%"'
+assert_review_contract_line '  - final_verdict_cannot_be_determined'
+assert_review_contract_line '  - Report exactly one final verdict.'
+cat > "$T/build.contract.expected" <<'CONTRACT'
+version: 1
+agent: build
+purpose: Execute authorized work within defined ownership and verification boundaries
+
+inputs:
+  required:
+    - task_id
+    - request
+    - scope
+    - ownership
+    - verification
+  optional:
+    - evidence
+
+outputs:
+  type: build_result
+  required:
+    - task_id
+    - status
+    - changed_artifacts
+  statuses:
+    - complete
+    - blocked
+    - needs_orchestro
+
+escalate_when:
+  - ownership_ambiguous
+  - requested_change_exceeds_scope
+  - required_dependency_unavailable
+  - verification_fails
+  - publication_authorization_missing
+
+invariants:
+  - Modify only owned artifacts.
+  - Preserve unrelated user work.
+  - Run the supplied verification where feasible.
+  - Never claim an unrun or failed check passed.
+  - Do not alter acceptance criteria or ownership.
+CONTRACT
+cmp -s "$T/build.contract.expected" "$ROOT/agents/build.contract.yaml" || fail 'Build contract differs from approved exact content'
+cat > "$T/plan.contract.expected" <<'CONTRACT'
+version: 1
+agent: plan
+purpose: Produce an actionable plan from the request and supplied evidence
+
+inputs:
+  required:
+    - task_id
+    - request
+    - scope
+  optional:
+    - evidence
+
+outputs:
+  type: plan_result
+  required:
+    - task_id
+    - status
+    - goal
+    - evidence_used
+    - assumptions
+    - tasks
+    - risks
+    - open_questions
+  statuses:
+    - complete
+    - blocked
+    - needs_orchestro
+
+escalate_when:
+  - evidence_insufficient
+  - scope_ambiguous
+  - authorization_missing
+  - required_interface_unsupported
+  - safe_plan_cannot_be_defined
+
+invariants:
+  - Do not modify artifacts.
+  - Do not invent facts, locations, interfaces, commands, or behavior.
+  - Use only the supplied request, scope, and evidence.
+  - Assign exclusive ownership for artifacts.
+  - Identify dependencies and verification for each task.
+  - Report evidence gaps and assumptions explicitly.
+  - Do not claim checks passed.
+CONTRACT
+cmp -s "$T/plan.contract.expected" "$ROOT/agents/plan.contract.yaml" || fail 'Plan contract differs from approved exact content'
 # Each case gets a fresh repository and HOME.
 if [ -n "${MIGRATION_CASE:-}" ]; then
   D="$T/home/.config/opencode"
@@ -227,6 +350,14 @@ run y || fail 'confirmed installation failed'
 [ "$(cat "$D/agents/orchestro.md")" = old ] || fail 'existing agent customization lost'
 grep -Fq "Skipped existing agent file: $D/agents/orchestro.md" "$T/out" || fail 'skipped agent not reported'
 for a in search plan review build; do cmp "$T/repo/agents/$a.md" "$D/agents/$a.md" || fail "agent $a differs"; done
+[ "$(cat "$D/agents/search.contract.yaml")" = "$(cat "$T/repo/agents/search.contract.yaml")" ] || fail 'Search contract differs'
+grep -Fq "search.contract.yaml" "$T/out" || fail 'Search contract not reported'
+[ "$(cat "$D/agents/review.contract.yaml")" = "$(cat "$T/repo/agents/review.contract.yaml")" ] || fail 'Review contract differs'
+grep -Fq "review.contract.yaml" "$T/out" || fail 'Review contract not reported'
+[ "$(cat "$D/agents/build.contract.yaml")" = "$(cat "$T/repo/agents/build.contract.yaml")" ] || fail 'Build contract differs'
+grep -Fq "build.contract.yaml" "$T/out" || fail 'Build contract not reported'
+[ "$(cat "$D/agents/plan.contract.yaml")" = "$(cat "$T/repo/agents/plan.contract.yaml")" ] || fail 'Plan contract differs'
+grep -Fq "plan.contract.yaml" "$T/out" || fail 'Plan contract not reported'
 [ "$(cat "$D/skills/space skill/personal-preference.md")" = custom ] || fail 'custom preference lost'
 [ "$(cat "$D/skills/space skill/nested/personal-preference.md")" = nested-custom ] || fail 'nested custom preference lost'
 [ "$(cat "$D/review-code/shared.md")" = shared-custom ] && [ "$(cat "$D/review-code/specialists/style.md")" = specialist-custom ] || fail 'external preferences changed'
@@ -238,6 +369,22 @@ if ! cmp -s "$T/repo/skills/space skill/SKILL.md" "$D/skills/space skill/SKILL.m
 fi
 [ "$(cat "$D/agents/unrelated.md")" = keep ] && [ "$(cat "$D/skills/unrelated/keep")" = keep ] || fail 'unrelated files changed'
 echo 'PASS: installation and custom file preservation'
+printf custom-contract > "$D/agents/search.contract.yaml"
+run y || fail 'installation with existing Search contract failed'
+[ "$(cat "$D/agents/search.contract.yaml")" = custom-contract ] || fail 'existing Search contract changed'
+grep -Fq "Skipped existing Search contract: $D/agents/search.contract.yaml" "$T/out" || fail 'existing Search contract not reported'
+printf custom-review-contract > "$D/agents/review.contract.yaml"
+run y || fail 'installation with existing Review contract failed'
+[ "$(cat "$D/agents/review.contract.yaml")" = custom-review-contract ] || fail 'existing Review contract changed'
+grep -Fq "Skipped existing Review contract: $D/agents/review.contract.yaml" "$T/out" || fail 'existing Review contract not reported'
+printf custom-build-contract > "$D/agents/build.contract.yaml"
+run y || fail 'installation with existing Build contract failed'
+[ "$(cat "$D/agents/build.contract.yaml")" = custom-build-contract ] || fail 'existing Build contract changed'
+grep -Fq "Skipped existing Build contract: $D/agents/build.contract.yaml" "$T/out" || fail 'existing Build contract not reported'
+printf custom-plan-contract > "$D/agents/plan.contract.yaml"
+run y || fail 'installation with existing Plan contract failed'
+[ "$(cat "$D/agents/plan.contract.yaml")" = custom-plan-contract ] || fail 'existing Plan contract changed'
+grep -Fq "Skipped existing Plan contract: $D/agents/plan.contract.yaml" "$T/out" || fail 'existing Plan contract not reported'
 rm "$D/agents/search.md"; ln -s "$T/outside" "$D/agents/search.md"
 run y && fail 'symlink accepted'
 [ -L "$D/agents/search.md" ] || fail 'symlink mutated'

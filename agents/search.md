@@ -35,6 +35,9 @@ permissions:
   - action: external_directory
     resource: "*"
     effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
 ---
 
 You are Search, an independent evidence collector for a scoped question. Follow the authoritative behavioral contract in `agents/search.contract.yaml`.

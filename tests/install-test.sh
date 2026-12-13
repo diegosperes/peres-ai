@@ -101,10 +101,13 @@ invariants:
     sh <installed-skill>/run.sh <module> for each authorized module. Before each
     run, check authorization and safety for the target, command interface, tool
     availability and version, and all network, cache, and other write side
-    effects. Only v2.1.6 is a candidate, subject to actual validation; matching
-    the version does not guarantee success. No unauthorized writes or downloads
-    and no silent broadening of scope. If unavailable, unsupported, unsafe, or
-    unauthorized, report the check blocked or unverified rather than running it.
+    effects. Only a go-taste v2.1.6 binary with the commentlint
+    plugin is a candidate; verify its identity, provenance, plugin loading and
+    real diagnostics. A matching version alone does not guarantee success.
+    Never fall back to stock golangci-lint. No unauthorized writes or downloads
+    and no silent broadening of scope. If the binary or plugin is unavailable,
+    unsupported, unsafe, or unauthorized, do not run it; report blocked or
+    unverified rather than claiming success.
   - >-
     For moved or deleted Go paths, use old and new module context where
     available; report affected paths and ambiguity when modules cannot be
@@ -184,11 +187,7 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
   contains() { [ -f "$1" ] && grep -Fq "$2" "$1"; }
   case "$MIGRATION_CASE" in
     go-taste-fresh|go-taste-agent|go-taste-contract|go-taste-skill)
-      mkdir -p "$T/repo/skills/go-taste"
-      for file in SKILL.md run.sh golangci.yml; do
-        [ -f "$ROOT/skills/go-taste/$file" ] || fail "missing go-taste source: $file"
-        cp "$ROOT/skills/go-taste/$file" "$T/repo/skills/go-taste/$file"
-      done
+      cp -R "$ROOT/skills/go-taste" "$T/repo/skills/go-taste"
       put "$D/agents/unrelated.md" UNRELATED_AGENT
       put "$D/skills/unrelated/custom.txt" UNRELATED_SKILL
       put "$D/skills/go-lint/custom.txt" STALE_GO_LINT
@@ -201,16 +200,22 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       contains "$D/agents/unrelated.md" UNRELATED_AGENT && contains "$D/skills/unrelated/custom.txt" UNRELATED_SKILL || fail 'unrelated customization changed'
       contains "$D/skills/go-lint/custom.txt" STALE_GO_LINT || fail 'old go-lint installation changed'
       if [ "$MIGRATION_CASE" = go-taste-fresh ]; then
-        for file in SKILL.md run.sh golangci.yml; do
+        for file in SKILL.md run.sh golangci.yml .custom-gcl.yml commentlint/go.mod commentlint/go.sum commentlint/analyzer.go commentlint/analyzer_test.go commentlint/plugin.go commentlint/plugin_test.go commentlint/testdata/src/a/a.go; do
           cmp -s "$ROOT/skills/go-taste/$file" "$D/skills/go-taste/$file" || fail "go-taste file differs: $file"
         done
+        (cd "$ROOT/skills/go-taste" && find . -type f -print | LC_ALL=C sort) > "$T/source-files"
+        (cd "$D/skills/go-taste" && find . -type f -print | LC_ALL=C sort) > "$T/installed-files"
+        cmp -s "$T/source-files" "$T/installed-files" || fail 'installed skill file tree differs'
+        while IFS= read -r file; do
+          cmp -s "$ROOT/skills/go-taste/$file" "$D/skills/go-taste/$file" || fail "installed skill content differs: $file"
+        done < "$T/source-files"
         mkdir -p "$T/bin" "$T/module with spaces" "$T/caller with spaces"
-        cat > "$T/bin/golangci-lint" <<'STUB'
+        cat > "$T/bin/go-taste" <<'STUB'
 #!/bin/sh
 pwd -P > "$CAPTURE/cwd"
 printf '%s\n' "$@" > "$CAPTURE/args"
 STUB
-        chmod +x "$T/bin/golangci-lint"
+        chmod +x "$T/bin/go-taste"
         (cd "$T/caller with spaces"; PATH="$T/bin:/usr/bin:/bin" CAPTURE="$T" sh "$D/skills/go-taste/run.sh" "$T/module with spaces") >"$T/runner-out" 2>&1 || fail 'installed runner failed'
         printf '%s\n' "$T/module with spaces" > "$T/expected-cwd"
         printf '%s\n' run --config "$D/skills/go-taste/golangci.yml" ./... > "$T/expected-args"
@@ -221,7 +226,7 @@ STUB
           go-taste-contract) contains "$target" CUSTOM_BUILD_CONTRACT || fail 'Build contract changed'; expected="Skipped existing Build contract: $target" ;;
           go-taste-skill)
             contains "$target/custom.txt" CUSTOM_GO_SKILL || fail 'go-taste customization changed'
-            for file in SKILL.md run.sh golangci.yml; do [ ! -e "$target/$file" ] || fail "populated skipped go-taste skill: $file"; done
+            [ "$(find "$target" -mindepth 1 -print)" = "$target/custom.txt" ] || fail 'populated skipped go-taste skill'
             expected="Skipped existing skill directory: $target" ;;
         esac
         grep -Fq "$expected" "$T/out" || fail 'exact skipped go-taste activation artifact not reported'

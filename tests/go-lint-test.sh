@@ -7,6 +7,7 @@ repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P) || exit 1
 runner=$repo/skills/go-taste/run.sh
 config=$repo/skills/go-taste/golangci.yml
 skill=$repo/skills/go-taste/SKILL.md
+builder=$repo/skills/go-taste/.custom-gcl.yml
 if [ ! -f "$skill" ] || ! awk '
     NR == 1 { if ($0 != "---") exit 1; next }
     NR == 2 { if ($0 != "name: go-taste") exit 1; next }
@@ -33,6 +34,7 @@ echo "Fixture and captures: $work"
 failures=0
 fail() { echo "FAIL: $*" >&2; failures=$((failures + 1)); }
 pass() { echo "PASS: $*"; }
+[ -f "$builder" ] && grep -Fxq 'name: go-taste' "$builder" && pass "custom builder output is named go-taste" || fail "custom builder output must be named go-taste"
 
 mkdir -p "$work/bin" "$work/module one" "$work/module two" "$work/caller dir" "$work/empty-bin" "$work/copied skill"
 for module in "$work/module one" "$work/module two"; do
@@ -45,7 +47,7 @@ snapshot() {
 snapshot "$work/module one" > "$work/one.before"
 snapshot "$work/module two" > "$work/two.before"
 
-cat > "$work/bin/golangci-lint" <<'FAKE'
+cat > "$work/bin/go-taste" <<'FAKE'
 #!/bin/sh
 printf 'call\n' >> "$CAPTURE"
 pwd -P >> "$CAPTURE"
@@ -55,6 +57,8 @@ if [ "${FAKE_FAIL:-0}" = 1 ]; then
     exit 37
 fi
 FAKE
+chmod +x "$work/bin/go-taste"
+printf '#!/bin/sh\necho stock-linter-invoked >&2\nexit 98\n' > "$work/bin/golangci-lint"
 chmod +x "$work/bin/golangci-lint"
 CAPTURE=$work/calls; export CAPTURE
 PATH="$work/bin:$PATH"; export PATH
@@ -100,9 +104,10 @@ status=$?
 
 # A restricted PATH still includes the shell's external utilities, but no linter.
 for cmd in dirname; do ln -s "$(command -v "$cmd")" "$work/empty-bin/$cmd"; done
+ln -s "$work/bin/golangci-lint" "$work/empty-bin/golangci-lint"
 PATH="$work/empty-bin" /bin/sh "$runner" "$work/module one" > "$work/missing.out" 2>&1
 status=$?
-[ "$status" -ne 0 ] && pass "missing linter fails (exit $status)" || fail "missing linter succeeded"
+[ "$status" -ne 0 ] && ! grep -Fq stock-linter-invoked "$work/missing.out" && pass "stock-only PATH fails without fallback (exit $status)" || fail "missing custom linter fell back or succeeded"
 
 echo "MANUAL INSTRUCTION RUBRIC: inspect $repo/agents/build.contract.yaml and $skill."
 echo "  Direct and Forge; after changes/before completion; preserve assigned checks; no Go changes = not applicable."
@@ -116,15 +121,15 @@ if [ ! -f "$skill" ]; then fail "skill instructions missing for rubric"; fi
 # versions and unsafe preflight must be judged using the instruction rubric.
 echo "UNVERIFIED: unsupported-version and unsafe-side-effect preflight require human instruction review, not runner enforcement."
 
-real=$(PATH=${PATH#"$work/bin:"} command -v golangci-lint || :)
+real=$(PATH=${PATH#"$work/bin:"} command -v go-taste || :)
 if [ -z "$real" ]; then
-    fail "BLOCKED: real golangci-lint missing"; exit 1
+    fail "BLOCKED: real go-taste binary missing"; exit 1
 fi
 "$real" version > "$work/version.out" 2>&1
 status=$?
 cat "$work/version.out"
-if [ "$status" -ne 0 ] || ! grep -Eq 'version v2\.1\.6([[:space:]]|$)' "$work/version.out"; then
-    fail "BLOCKED: real linter is not supported v2.1.6 (exit $status)"
+if [ "$status" -ne 0 ] || ! grep -Eq 'version v2\.1\.6-custom-gcl([[:space:]]|$)' "$work/version.out"; then
+    fail "BLOCKED: real linter is not supported v2.1.6-custom-gcl (exit $status)"
     exit 1
 fi
 PATH=${PATH#"$work/bin:"}; export PATH
@@ -141,12 +146,238 @@ with open(sys.argv[1]) as f: data = json.load(f)
 if not isinstance(data, dict) or "Enabled" not in data:
     sys.exit(2)
 enabled = data["Enabled"] or []
-sys.exit(0 if [item["name"] for item in enabled] == ["nolintlint"] else 1)
+expected = {"nolintlint", "commentlint", "gocognit", "gocyclo", "funlen",
+            "varnamelen", "dupl", "nestif", "revive"}
+sys.exit(0 if {item["name"] for item in enabled} == expected and len(enabled) == len(expected) else 1)
 ' "$work/linters.json"; then
-    pass "real selection enables only nolintlint"
+    pass "real selection enables exactly requested linters"
 else
-    fail "real enabled-linter selection is not exactly nolintlint"
+    fail "BLOCKED: real enabled-linter selection or plugin loading failed"
 fi
+"$real" formatters --json --config "$config" > "$work/formatters.json" 2> "$work/formatters.err"
+status=$?
+if [ "$status" -eq 0 ] && python3 -c '
+import json, sys
+enabled = json.load(open(sys.argv[1]))["Enabled"] or []
+sys.exit(0 if [item["name"] for item in enabled] == ["gofmt"] else 1)
+' "$work/formatters.json"; then
+    pass "real formatter selection enables exactly gofmt"
+else
+    fail "formatter selection differs (exit $status)"; cat "$work/formatters.err"
+fi
+
+# These exercise actual run behavior, not just configuration parsing.
+mkdir -p "$work/selected-module"
+printf 'module example.com/selected\n\ngo 1.24\n' > "$work/selected-module/go.mod"
+printf 'package fixture\nfunc Unformatted( ) { }\n' > "$work/selected-module/fixture.go"
+snapshot "$work/selected-module" > "$work/unformatted.before"
+sh "$runner" "$work/selected-module" > "$work/gofmt.out" 2>&1
+status=$?
+snapshot "$work/selected-module" > "$work/unformatted.after"
+if [ "$status" -eq 1 ] && grep -Fq '(gofmt)' "$work/gofmt.out" && cmp -s "$work/unformatted.before" "$work/unformatted.after"; then
+    pass "gofmt reports unformatted source without rewriting"
+else
+    fail "gofmt detection or non-rewriting failed (exit $status)"; cat "$work/gofmt.out"
+fi
+
+cat > "$work/selected-module/fixture.go" <<'GO'
+package fixture
+
+type thing struct{}
+
+func (this thing) One() {}
+func (other thing) Two() {}
+
+func bad_name(value bool) int {
+	result := 0
+	if value {
+		result = 1
+	} else {
+		return 2
+	}
+	return result
+}
+GO
+sh "$runner" "$work/selected-module" > "$work/revive.out" 2>&1
+status=$?
+for rule in var-naming receiver-naming early-return; do
+    if [ "$status" -eq 1 ] && grep -Fq "$rule:" "$work/revive.out"; then
+        pass "revive $rule reports a diagnostic"
+    else
+        fail "revive $rule diagnostic missing (exit $status)"; cat "$work/revive.out"
+    fi
+done
+printf 'package fixture\n\nfunc Exported() {}\n' > "$work/selected-module/fixture.go"
+sh "$runner" "$work/selected-module" > "$work/revive-default.out" 2>&1
+status=$?
+if [ "$status" -eq 0 ] && ! grep -Fq '(revive)' "$work/revive-default.out"; then
+    pass "revive default exported-comment rule is excluded"
+else
+    fail "unrequested revive default rule reported (exit $status)"; cat "$work/revive-default.out"
+fi
+awk '/^        - name: var-naming$/ { print "        - name: exported" } { print }' "$config" > "$work/revive-exported-control.yml"
+(cd "$work/selected-module" && "$real" run --config "$work/revive-exported-control.yml" ./...) > "$work/revive-exported-control.out" 2>&1
+status=$?
+if [ "$status" -eq 1 ] && grep -Fq 'exported:' "$work/revive-exported-control.out"; then
+    pass "excluded exported rule has a positive-control diagnostic"
+else
+    fail "exported-rule positive control failed (exit $status)"; cat "$work/revive-exported-control.out"
+fi
+
+# Each linter is isolated while retaining its production settings. Flat ifs
+# contribute one each to cognitive complexity; cyclomatic complexity starts
+# at one and each if adds one.
+for linter in gocognit gocyclo; do
+    for score in 5 6; do
+        module="$work/$linter-$score"
+        mkdir -p "$module"
+        printf 'module example.com/complexity\n\ngo 1.24\n' > "$module/go.mod"
+        if [ "$linter" = gocognit ]; then count=$score; else count=$((score - 1)); fi
+        {
+            printf 'package fixture\n\nfunc Boundary(value int) int {\n'
+            i=0
+            while [ "$i" -lt "$count" ]; do
+                printf 'if value > %s {\nvalue++\n}\n' "$i"
+                i=$((i + 1))
+            done
+            printf 'return value\n}\n'
+        } > "$module/fixture.go"
+        gofmt -w "$module/fixture.go"
+        (cd "$module" && "$real" run --config "$config" --enable-only "$linter" ./...) > "$work/$linter-$score.out" 2>&1
+        status=$?
+        if [ "$score" -eq 5 ]; then
+            if [ "$status" -eq 0 ] && ! grep -Fq "($linter)" "$work/$linter-$score.out"; then
+                pass "$linter score 5 is allowed"
+            else
+                fail "$linter score 5 should be allowed (exit $status)"; cat "$work/$linter-$score.out"
+            fi
+        elif [ "$status" -eq 1 ] &&
+            grep -Fq "complexity 6 of func \`Boundary\` is high (> 5) ($linter)" "$work/$linter-$score.out" &&
+            grep -Fxq '1 issues:' "$work/$linter-$score.out"; then
+            pass "$linter score 6 is reported"
+        else
+            fail "$linter score 6 should be reported (exit $status)"; cat "$work/$linter-$score.out"
+        fi
+    done
+done
+
+# funlen counts lines between the declaration and closing brace, including
+# nested braces and blank lines; comment lines are ignored by default.
+for size in 15 16; do
+    module="$work/funlen-$size"
+    mkdir -p "$module"
+    printf 'module example.com/funlen\n\ngo 1.24\n' > "$module/go.mod"
+    {
+        printf 'package fixture\n\nfunc Boundary(value int) int {\n'
+        printf 'if value > 0 {\nvalue++\n}\n\n// ignored comment\n'
+        i=0
+        while [ "$i" -lt 10 ]; do printf 'value++\n'; i=$((i + 1)); done
+        [ "$size" -eq 16 ] && printf 'value++\n'
+        printf 'return value\n}\n'
+    } > "$module/fixture.go"
+    (cd "$module" && "$real" run --config "$config" --enable-only funlen ./...) > "$work/funlen-$size.out" 2>&1
+    status=$?
+    if [ "$size" -eq 15 ] && [ "$status" -eq 0 ]; then
+        pass "funlen 15 counted lines are allowed"
+    elif [ "$size" -eq 16 ] && [ "$status" -eq 1 ] &&
+        grep -Fq "Function 'Boundary' is too long (16 > 15) (funlen)" "$work/funlen-$size.out"; then
+        pass "funlen 16 counted lines are reported"
+    else
+        fail "funlen $size-line boundary differs (exit $status)"; cat "$work/funlen-$size.out"
+    fi
+done
+
+# Keep the default 40-statement limit independently observable with a compact body.
+for count in 40 41; do
+    module="$work/funlen-statements-$count"
+    mkdir -p "$module"
+    printf 'module example.com/statements\n\ngo 1.24\n' > "$module/go.mod"
+    {
+        printf 'package fixture\n\nfunc Statements(value int) int {\n'
+        i=1
+        while [ "$i" -lt "$count" ]; do printf 'value++; '; i=$((i + 1)); done
+        printf 'return value\n}\n'
+    } > "$module/fixture.go"
+    (cd "$module" && "$real" run --config "$config" --enable-only funlen ./...) > "$work/funlen-statements-$count.out" 2>&1
+    status=$?
+    if [ "$count" -eq 40 ] && [ "$status" -eq 0 ]; then
+        pass "funlen 40 statements are allowed"
+    elif [ "$count" -eq 41 ] && [ "$status" -eq 1 ] &&
+        grep -Fq "Function 'Statements' has too many statements (41 > 40) (funlen)" "$work/funlen-statements-$count.out"; then
+        pass "funlen 41 statements are reported"
+    else
+        fail "funlen $count-statement boundary differs (exit $status)"; cat "$work/funlen-statements-$count.out"
+    fi
+done
+
+# Each nested sibling if contributes one to its outer if's nestif score.
+for score in 1 2; do
+    module="$work/nestif-$score"
+    mkdir -p "$module"
+    printf 'module example.com/nestif\n\ngo 1.24\n' > "$module/go.mod"
+    {
+        printf 'package fixture\n\nfunc Boundary(value int) int {\nif value > 0 {\n'
+        i=0
+        while [ "$i" -lt "$score" ]; do
+            printf 'if value > %s {\nvalue++\n}\n' "$i"
+            i=$((i + 1))
+        done
+        printf '}\nreturn value\n}\n'
+    } > "$module/fixture.go"
+    (cd "$module" && "$real" run --config "$config" --enable-only nestif ./...) > "$work/nestif-$score.out" 2>&1
+    status=$?
+    if [ "$score" -eq 1 ] && [ "$status" -eq 0 ]; then
+        pass "nestif score 1 is allowed"
+    elif [ "$score" -eq 2 ] && [ "$status" -eq 1 ] &&
+        grep -Fq 'has complex nested blocks (complexity: 2) (nestif)' "$work/nestif-$score.out"; then
+        pass "nestif score 2 is reported"
+    else
+        fail "nestif score $score boundary differs (exit $status)"; cat "$work/nestif-$score.out"
+    fi
+done
+# A threshold of one confirms that the allowed structure really scores one.
+awk '/^  settings:$/ { print; print "    nestif:"; print "      min-complexity: 1"; next }
+     /^    nestif:$/ { skip = 1; next }
+     skip && /^      min-complexity:/ { skip = 0; next }
+     { print }' "$config" > "$work/nestif-one-control.yml"
+(cd "$work/nestif-1" && "$real" run --config "$work/nestif-one-control.yml" --enable-only nestif ./...) > "$work/nestif-one-control.out" 2>&1
+status=$?
+if [ "$status" -eq 1 ] && grep -Fq 'has complex nested blocks (complexity: 1) (nestif)' "$work/nestif-one-control.out"; then
+    pass "nestif score 1 positive control"
+else
+    fail "nestif score 1 positive control differs (exit $status)"; cat "$work/nestif-one-control.out"
+fi
+
+# Deliberately exceed the selected complexity, size and duplication limits.
+{
+    printf 'package fixture\n\nfunc Complex(value int) int {\n'
+    i=0
+    while [ "$i" -lt 40 ]; do printf 'if value > %s {\n' "$i"; i=$((i + 1)); done
+    printf 'value++\n'
+    i=0
+    while [ "$i" -lt 40 ]; do printf '}\n'; i=$((i + 1)); done
+    printf 'return value\n}\n\n'
+    for name in First Second; do
+        printf 'func %s(value int) int {\n' "$name"
+        i=0
+        while [ "$i" -lt 100 ]; do printf 'value += %s\n' "$i"; i=$((i + 1)); done
+        printf 'return value\n}\n\n'
+    done
+    printf 'func ShortName(value int) int {\nx := value\n'
+    i=0
+    while [ "$i" -lt 12 ]; do printf 'value++\n'; i=$((i + 1)); done
+    printf 'return x + value\n}\n'
+} > "$work/selected-module/fixture.go"
+gofmt -w "$work/selected-module/fixture.go"
+sh "$runner" "$work/selected-module" > "$work/selected-diagnostics.out" 2>&1
+status=$?
+for linter in gocognit gocyclo funlen varnamelen dupl nestif; do
+    if [ "$status" -eq 1 ] && grep -Fq "($linter)" "$work/selected-diagnostics.out"; then
+        pass "$linter reports its targeted fixture"
+    else
+        fail "$linter diagnostic missing (exit $status)"; cat "$work/selected-diagnostics.out"
+    fi
+done
 
 # Invalid shared config is tested with an isolated copy, never by editing the
 # bundled config or fixture project. Real tool must reject it.
@@ -178,6 +409,54 @@ if [ "$plain_status" -ne 0 ] || [ "$conflict_status" -ne 0 ]; then
     fail "real invocation failed"
 else
     echo "Observed nolintlint invocation exit 0; this is not a clean project."
+fi
+
+# Real comment diagnostics, suppression, and source selection are independent.
+mkdir -p "$work/comment-module"
+printf 'module example.com/comments\n\ngo 1.24\n' > "$work/comment-module/go.mod"
+printf 'package fixture\n\n// outside\nfunc F() { s := "// string"; _ = s }\n' > "$work/comment-module/fixture.go"
+sh "$runner" "$work/comment-module" > "$work/comment-clean.out" 2>&1
+status=$?
+[ "$status" -eq 0 ] && pass "outside comment and string produce no finding" || { fail "clean comment fixture failed (exit $status)"; cat "$work/comment-clean.out"; }
+printf 'package fixture\n\nfunc F() { /* bad */ }\n' > "$work/comment-module/fixture.go"
+sh "$runner" "$work/comment-module" > "$work/comment-bad.out" 2>&1
+status=$?
+if [ "$status" -eq 1 ] && grep -Fq ':3:12: remove comment from function body; express intent in code (commentlint)' "$work/comment-bad.out"; then
+    pass "real plugin reports exact in-body diagnostic"
+else
+    fail "BLOCKED: real plugin diagnostic missing (exit $status)"; cat "$work/comment-bad.out"
+fi
+printf 'package fixture\n\nfunc F() { /* bad */ } //nolint:commentlint // reason\n' > "$work/comment-module/fixture.go"
+sh "$runner" "$work/comment-module" > "$work/comment-suppressed.out" 2>&1
+status=$?
+[ "$status" -eq 0 ] && pass "valid directive suppresses same-line finding" || { fail "suppression semantics differ (exit $status)"; cat "$work/comment-suppressed.out"; }
+printf 'package fixture\n\nfunc F() {}\n' > "$work/comment-module/fixture.go"
+printf '//go:build never\n\npackage fixture\n\nfunc Ignored() { /* bad */ }\n' > "$work/comment-module/ignored.go"
+sh "$runner" "$work/comment-module" > "$work/comment-excluded.out" 2>&1
+status=$?
+[ "$status" -eq 0 ] && pass "unmatched build tag excludes source separately" || { fail "source selection fixture failed (exit $status)"; cat "$work/comment-excluded.out"; }
+{
+    printf 'package fixture\n\nfunc F() { /* a */ /* b */\n'
+    i=0
+    while [ "$i" -lt 49 ]; do printf '  /* bad */\n'; i=$((i + 1)); done
+    printf '}\n'
+} > "$work/comment-module/fixture.go"
+sh "$runner" "$work/comment-module" > "$work/comment-many.out" 2>&1
+status=$?
+if [ "$status" -eq 1 ] && python3 - "$work/comment-many.out" <<'PY'
+import re, sys
+text = open(sys.argv[1]).read()
+found = [(int(a), int(b)) for a, b in re.findall(
+    r'fixture\.go:(\d+):(\d+): remove comment from function body; express intent in code \(commentlint\)', text)]
+expected = [(3, 12), (3, 20)] + [(line, 3) for line in range(4, 53)]
+if sorted(found) != sorted(expected):
+    print("expected", expected, "found", found)
+    sys.exit(1)
+PY
+then
+    pass "all 51 unsuppressed diagnostics including both same-line positions"
+else
+    fail "51 exact diagnostics not observed (exit $status)"; cat "$work/comment-many.out"
 fi
 
 # Exercise the selected rule against real directives in an isolated fixture.

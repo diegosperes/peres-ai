@@ -47,10 +47,13 @@ invariants:
     sh <installed-skill>/run.sh <module> for each authorized module. Before each
     run, check authorization and safety for the target, command interface, tool
     availability and version, and all network, cache, and other write side
-    effects. Only v2.1.6 is a candidate, subject to actual validation; matching
-    the version does not guarantee success. No unauthorized writes or downloads
-    and no silent broadening of scope. If unavailable, unsupported, unsafe, or
-    unauthorized, report the check blocked or unverified rather than running it.
+    effects. Only a go-taste v2.1.6 binary with the commentlint
+    plugin is a candidate; verify its identity, provenance, plugin loading and
+    real diagnostics. A matching version alone does not guarantee success.
+    Never fall back to stock golangci-lint. No unauthorized writes or downloads
+    and no silent broadening of scope. If the binary or plugin is unavailable,
+    unsupported, unsafe, or unauthorized, do not run it; report blocked or
+    unverified rather than claiming success.
   - >-
     For moved or deleted Go paths, use old and new module context where
     available; report affected paths and ambiguity when modules cannot be

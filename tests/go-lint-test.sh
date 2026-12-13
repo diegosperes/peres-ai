@@ -108,7 +108,7 @@ echo "MANUAL INSTRUCTION RUBRIC: inspect $repo/agents/build.contract.yaml and $s
 echo "  Direct and Forge; after changes/before completion; preserve assigned checks; no Go changes = not applicable."
 echo "  Preflight authorization, target/interface, exact candidate version, network/cache/other writes; unsupported/missing/unsafe = blocked or unverified, never success."
 echo "  Identify two affected modules separately; moved/deleted old and new paths; ambiguous modules and partial coverage; generated files, tags and platform limitations; no scope broadening."
-echo "  Per target report exact command, version, status, diagnostics, scope and limitations; failed/nonexecuted checks remain failed/blocked; zero user-facing rules is not clean or passed lint rules."
+echo "  Per target report exact command, version, status, diagnostics, scope and limitations; failed/nonexecuted checks remain failed/blocked."
 echo "  HUMAN JUDGMENT REQUIRED: text inspection is not evidence that an agent follows the instructions."
 if [ ! -f "$skill" ]; then fail "skill instructions missing for rubric"; fi
 
@@ -140,12 +140,12 @@ import json, sys
 with open(sys.argv[1]) as f: data = json.load(f)
 if not isinstance(data, dict) or "Enabled" not in data:
     sys.exit(2)
-enabled = data["Enabled"]
-sys.exit(0 if enabled is None or enabled == [] else 1)
+enabled = data["Enabled"] or []
+sys.exit(0 if [item["name"] for item in enabled] == ["nolintlint"] else 1)
 ' "$work/linters.json"; then
-    pass "real selection has zero enabled user-facing linters"
+    pass "real selection enables only nolintlint"
 else
-    fail "real enabled-linter selection nonempty or unverified"
+    fail "real enabled-linter selection is not exactly nolintlint"
 fi
 
 # Invalid shared config is tested with an isolated copy, never by editing the
@@ -175,9 +175,56 @@ else
 fi
 cmp -s "$work/conflict.before" "$work/conflict.after" && pass "real run leaves conflicting fixture unchanged" || fail "real run changed fixture files"
 if [ "$plain_status" -ne 0 ] || [ "$conflict_status" -ne 0 ]; then
-    fail "real zero-rule invocation failed; actual exit is not a passing lint result"
+    fail "real invocation failed"
 else
-    echo "Observed zero-rule invocation exit 0; this is not a clean project or passed lint rules."
+    echo "Observed nolintlint invocation exit 0; this is not a clean project."
+fi
+
+# Exercise the selected rule against real directives in an isolated fixture.
+for directive_case in specific explanation; do
+    case "$directive_case" in
+        specific) directive='//nolint // reason'; diagnostic='should mention specific linter' ;;
+        explanation) directive='//nolint:errcheck'; diagnostic='should provide explanation' ;;
+    esac
+    printf 'package fixture\n\n%s\nfunc Answer() int { return 42 }\n' "$directive" > "$work/module two/fixture.go"
+    sh "$runner" "$work/module two" > "$work/directive-$directive_case.out" 2>&1
+    status=$?
+    if [ "$status" -ne 0 ] && grep -Fq "$diagnostic" "$work/directive-$directive_case.out"; then
+        pass "nolintlint requires $directive_case"
+    else
+        fail "nolintlint did not require $directive_case (exit $status)"; cat "$work/directive-$directive_case.out"
+    fi
+done
+
+# Add errcheck only to a fixture copy so unused and used suppressions can be
+# distinguished without changing the shared production linter selection.
+awk '/^    - nolintlint$/ { print; print "    - errcheck"; next } { print }' \
+    "$config" > "$work/with-errcheck.yml"
+mkdir -p "$work/directive-module"
+printf 'module example.com/directives\n\ngo 1.24\n' > "$work/directive-module/go.mod"
+printf 'package fixture\n\n//nolint:errcheck // fixture explanation\nfunc Example() {}\n' > "$work/directive-module/fixture.go"
+(cd "$work/directive-module" && "$real" run --config "$work/with-errcheck.yml" ./...) > "$work/unused-directive.out" 2>&1
+status=$?
+if [ "$status" -ne 0 ] && grep -Fq 'is unused for linter "errcheck"' "$work/unused-directive.out"; then
+    pass "unused errcheck directive is reported"
+else
+    fail "unused errcheck directive was not reported (exit $status)"; cat "$work/unused-directive.out"
+fi
+printf 'package fixture\n\nimport "os"\n\nfunc Example() { os.Remove("fixture") }\n' > "$work/directive-module/fixture.go"
+(cd "$work/directive-module" && "$real" run --config "$work/with-errcheck.yml" ./...) > "$work/errcheck-unsuppressed.out" 2>&1
+status=$?
+if [ "$status" -ne 0 ] && grep -Fq '(errcheck)' "$work/errcheck-unsuppressed.out"; then
+    pass "fixture produces an errcheck diagnostic without suppression"
+else
+    fail "fixture did not produce an errcheck diagnostic (exit $status)"; cat "$work/errcheck-unsuppressed.out"
+fi
+printf 'package fixture\n\nimport "os"\n\nfunc Example() { os.Remove("fixture") } //nolint:errcheck // fixture explanation\n' > "$work/directive-module/fixture.go"
+(cd "$work/directive-module" && "$real" run --config "$work/with-errcheck.yml" ./...) > "$work/used-directive.out" 2>&1
+status=$?
+if [ "$status" -eq 0 ]; then
+    pass "used errcheck directive is not reported as unused"
+else
+    fail "used errcheck directive did not pass (exit $status)"; cat "$work/used-directive.out"
 fi
 
 echo "Failures: $failures"

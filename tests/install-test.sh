@@ -90,6 +90,34 @@ invariants:
   - Run the supplied verification where feasible.
   - Never claim an unrun or failed check passed.
   - Do not alter acceptance criteria or ownership.
+  - >-
+    For both direct and Forge-dispatched work, identify changed Go source and
+    each affected module within the authorized scope. After changes and before
+    completion, invoke the go-taste runner once per affected module, in
+    addition to supplied pre-execution verification and focused checks. If there
+    are no Go source changes, report this step as not applicable, not passed.
+  - >-
+    Locate the installed skill via skills/go-taste/SKILL.md and invoke
+    sh <installed-skill>/run.sh <module> for each authorized module. Before each
+    run, check authorization and safety for the target, command interface, tool
+    availability and version, and all network, cache, and other write side
+    effects. Only v2.1.6 is a candidate, subject to actual validation; matching
+    the version does not guarantee success. No unauthorized writes or downloads
+    and no silent broadening of scope. If unavailable, unsupported, unsafe, or
+    unauthorized, report the check blocked or unverified rather than running it.
+  - >-
+    For moved or deleted Go paths, use old and new module context where
+    available; report affected paths and ambiguity when modules cannot be
+    discovered. Report limitations involving generated code, build tags, and
+    platform-specific packages. Do not assume a root invocation covers nested
+    modules. Incomplete coverage is blocked or unverified, never full coverage.
+  - >-
+    For each target report the exact executed command, tool version, exit status,
+    relevant diagnostics, scope, and limitations. Record non-execution and its
+    reason. Report a nonzero exit as a failed invocation. Report zero configured
+    user-facing rules separately from the observed exit and any observed
+    internal typecheck; a zero exit does not establish a clean project or passed
+    lint rules.
 CONTRACT
 cmp -s "$T/build.contract.expected" "$ROOT/agents/build.contract.yaml" || fail 'Build contract differs from approved exact content'
 cat > "$T/plan.contract.expected" <<'CONTRACT'
@@ -155,6 +183,51 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
   put() { mkdir -p "$(dirname "$1")"; printf '%s\n' "$2" > "$1"; }
   contains() { [ -f "$1" ] && grep -Fq "$2" "$1"; }
   case "$MIGRATION_CASE" in
+    go-taste-fresh|go-taste-agent|go-taste-contract|go-taste-skill)
+      mkdir -p "$T/repo/skills/go-taste"
+      for file in SKILL.md run.sh golangci.yml; do
+        [ -f "$ROOT/skills/go-taste/$file" ] || fail "missing go-taste source: $file"
+        cp "$ROOT/skills/go-taste/$file" "$T/repo/skills/go-taste/$file"
+      done
+      put "$D/agents/unrelated.md" UNRELATED_AGENT
+      put "$D/skills/unrelated/custom.txt" UNRELATED_SKILL
+      put "$D/skills/go-lint/custom.txt" STALE_GO_LINT
+      case "$MIGRATION_CASE" in
+        go-taste-agent) target="$D/agents/build.md"; put "$target" CUSTOM_BUILD_AGENT ;;
+        go-taste-contract) target="$D/agents/build.contract.yaml"; put "$target" CUSTOM_BUILD_CONTRACT ;;
+        go-taste-skill) target="$D/skills/go-taste"; put "$target/custom.txt" CUSTOM_GO_SKILL ;;
+      esac
+      run y || fail 'go-taste installation failed'
+      contains "$D/agents/unrelated.md" UNRELATED_AGENT && contains "$D/skills/unrelated/custom.txt" UNRELATED_SKILL || fail 'unrelated customization changed'
+      contains "$D/skills/go-lint/custom.txt" STALE_GO_LINT || fail 'old go-lint installation changed'
+      if [ "$MIGRATION_CASE" = go-taste-fresh ]; then
+        for file in SKILL.md run.sh golangci.yml; do
+          cmp -s "$ROOT/skills/go-taste/$file" "$D/skills/go-taste/$file" || fail "go-taste file differs: $file"
+        done
+        mkdir -p "$T/bin" "$T/module with spaces" "$T/caller with spaces"
+        cat > "$T/bin/golangci-lint" <<'STUB'
+#!/bin/sh
+pwd -P > "$CAPTURE/cwd"
+printf '%s\n' "$@" > "$CAPTURE/args"
+STUB
+        chmod +x "$T/bin/golangci-lint"
+        (cd "$T/caller with spaces"; PATH="$T/bin:/usr/bin:/bin" CAPTURE="$T" sh "$D/skills/go-taste/run.sh" "$T/module with spaces") >"$T/runner-out" 2>&1 || fail 'installed runner failed'
+        printf '%s\n' "$T/module with spaces" > "$T/expected-cwd"
+        printf '%s\n' run --config "$D/skills/go-taste/golangci.yml" ./... > "$T/expected-args"
+        cmp -s "$T/expected-cwd" "$T/cwd" && cmp -s "$T/expected-args" "$T/args" || fail 'installed runner cwd or config arguments differ'
+      else
+        case "$MIGRATION_CASE" in
+          go-taste-agent) contains "$target" CUSTOM_BUILD_AGENT || fail 'Build agent changed'; expected="Skipped existing agent file: $target" ;;
+          go-taste-contract) contains "$target" CUSTOM_BUILD_CONTRACT || fail 'Build contract changed'; expected="Skipped existing Build contract: $target" ;;
+          go-taste-skill)
+            contains "$target/custom.txt" CUSTOM_GO_SKILL || fail 'go-taste customization changed'
+            for file in SKILL.md run.sh golangci.yml; do [ ! -e "$target/$file" ] || fail "populated skipped go-taste skill: $file"; done
+            expected="Skipped existing skill directory: $target" ;;
+        esac
+        grep -Fq "$expected" "$T/out" || fail 'exact skipped go-taste activation artifact not reported'
+        grep -Fq 'INCOMPLETE: go-taste activation may be incomplete' "$T/out" || fail 'go-taste incomplete activation warning missing'
+      fi
+      ;;
     general-fresh|general-skip)
       # Use the actual bundled files in an otherwise synthetic source tree.
       # Missing source files or a copy that omits one must fail this case.
@@ -322,7 +395,7 @@ PROFILE
   exit 0
 fi
 status=0
-for case_name in agent-link-interrupt agent-copy-failure pending pending-test-cases custom skill-copy-failure general-fresh general-skip; do
+for case_name in agent-link-interrupt agent-copy-failure pending pending-test-cases custom skill-copy-failure general-fresh general-skip go-taste-fresh go-taste-agent go-taste-contract go-taste-skill; do
   MIGRATION_CASE="$case_name" sh "$ROOT/tests/install-test.sh" || status=1
 done
 (

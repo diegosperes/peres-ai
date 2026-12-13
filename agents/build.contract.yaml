@@ -36,3 +36,31 @@ invariants:
   - Run the supplied verification where feasible.
   - Never claim an unrun or failed check passed.
   - Do not alter acceptance criteria or ownership.
+  - >-
+    For both direct and Forge-dispatched work, identify changed Go source and
+    each affected module within the authorized scope. After changes and before
+    completion, invoke the go-taste runner once per affected module, in
+    addition to supplied pre-execution verification and focused checks. If there
+    are no Go source changes, report this step as not applicable, not passed.
+  - >-
+    Locate the installed skill via skills/go-taste/SKILL.md and invoke
+    sh <installed-skill>/run.sh <module> for each authorized module. Before each
+    run, check authorization and safety for the target, command interface, tool
+    availability and version, and all network, cache, and other write side
+    effects. Only v2.1.6 is a candidate, subject to actual validation; matching
+    the version does not guarantee success. No unauthorized writes or downloads
+    and no silent broadening of scope. If unavailable, unsupported, unsafe, or
+    unauthorized, report the check blocked or unverified rather than running it.
+  - >-
+    For moved or deleted Go paths, use old and new module context where
+    available; report affected paths and ambiguity when modules cannot be
+    discovered. Report limitations involving generated code, build tags, and
+    platform-specific packages. Do not assume a root invocation covers nested
+    modules. Incomplete coverage is blocked or unverified, never full coverage.
+  - >-
+    For each target report the exact executed command, tool version, exit status,
+    relevant diagnostics, scope, and limitations. Record non-execution and its
+    reason. Report a nonzero exit as a failed invocation. Report zero configured
+    user-facing rules separately from the observed exit and any observed
+    internal typecheck; a zero exit does not establish a clean project or passed
+    lint rules.

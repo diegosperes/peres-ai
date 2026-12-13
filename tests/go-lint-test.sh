@@ -114,12 +114,203 @@ echo "  Direct and Forge; after changes/before completion; preserve assigned che
 echo "  Preflight authorization, target/interface, exact candidate version, network/cache/other writes; unsupported/missing/unsafe = blocked or unverified, never success."
 echo "  Identify two affected modules separately; moved/deleted old and new paths; ambiguous modules and partial coverage; generated files, tags and platform limitations; no scope broadening."
 echo "  Per target report exact command, version, status, diagnostics, scope and limitations; failed/nonexecuted checks remain failed/blocked."
+echo "  Changed Go formatting protocol: direct and Forge work capture staged, unstaged, untracked and rename baseline before edits and continuously record writes; reconcile, never infer attribution from status, block inadequate evidence; no Go changes makes formatting and lint separately not applicable."
+echo "  Select only existing task-changed individually whole-file-owned regular Go files; generated only if owned and changed, report limitations, never regenerate. Report deletions and rename old/new paths; lint affected old/new and nested modules separately."
+echo "  Validate absolute individual paths, containment, ownership, regular identity, symlink-free components and no hard links or ambiguous aliases; revalidate immediately before each write and block races. Quote individual arguments including spaces, newlines and leading dashes; no directories, globs or recursion."
+echo "  Verify compatible local Go/gofmt, interface, permissions and authorized side effects. Precheck every file separately with non-writing gofmt -s into owned storage, compare candidate to baseline and task edits including prior staged, unstaged and untracked content."
+echo "  Require affirmative preservation evidence or separate explicit authorization for identified prior-content alterations; ownership, hunks and alignment alone do not prove preservation. Missing baseline, mixed unsafe content, invalid Go or any failed precheck blocks all writes."
+echo "  Only after all prechecks pass, revalidate identity, authorization, input and candidate before each individual gofmt -s -w; no --fix. Stop on changes or failure, no rollback; report attempted, completed, unattempted and possibly partial writes, commands, version, exits, diagnostics and preservation evidence or authorization."
+echo "  After successful formatting run the separately authorized unchanged lint gate; report plugin, suppression, coverage, non-execution, side-effect and generated/build-tag/platform limitations without claiming agent behavior."
 echo "  HUMAN JUDGMENT REQUIRED: text inspection is not evidence that an agent follows the instructions."
 if [ ! -f "$skill" ]; then fail "skill instructions missing for rubric"; fi
+if ! grep -Fq 'Changed Go formatting protocol' "$repo/agents/build.contract.yaml" ||
+   ! grep -Fq 'Changed Go formatting protocol' "$skill"; then
+    fail "Changed Go formatting protocol heading missing from Build contract or go-taste skill"
+    exit 1
+fi
 
 # The minimal runner delegates version and safety decisions to Build; unsupported
 # versions and unsafe preflight must be judged using the instruction rubric.
 echo "UNVERIFIED: unsupported-version and unsafe-side-effect preflight require human instruction review, not runner enforcement."
+
+# These fixtures illustrate tool behavior and ordering, not a production
+# selector, ownership verifier, alias defense, or agent execution.
+if ! command -v gofmt >/dev/null 2>&1 || ! command -v go >/dev/null 2>&1 ||
+   ! go version > "$work/fixture-go-version" 2>&1; then
+    fail "BLOCKED: local compatible gofmt and Go required"; exit 1
+fi
+fmt="$work/format fixtures"
+mkdir -p "$fmt/nested"
+selected="$fmt/-selected file.go"
+newline="$fmt/new
+line.go"
+untouched="$fmt/unselected.go"
+nested="$fmt/nested/nested.go"
+invalid="$fmt/invalid.go"
+mixed="$fmt/mixed.go"
+safe="$fmt/safe.go"
+grant="$fmt/granted.go"
+missing="$fmt/missing.go"
+deleted="$fmt/deleted.go"
+printf 'package fixture\nfunc f(s []int) []int { return s[:len(s)] }\n' > "$selected"
+printf 'package fixture\nfunc g( ) { }\n' > "$newline"
+printf 'package fixture\nfunc u( ) { }\n' > "$untouched"
+printf 'module example.com/nested\n' > "$fmt/nested/go.mod"
+printf 'package fixture\nfunc n( ) { }\n' > "$nested"
+printf 'package fixture\nfunc broken( {\n' > "$invalid"
+printf 'package fixture\nfunc prior( ) { }\n' > "$mixed"
+cp "$mixed" "$work/mixed.baseline"
+printf 'func task() {}\n' >> "$mixed"
+printf 'func task() {}\n' > "$work/mixed.edit"
+printf 'package fixture\n\nfunc prior() {}\n' > "$safe"
+cp "$safe" "$work/safe.baseline"
+printf 'func task( ) { }\n' >> "$safe"
+printf 'func task( ) { }\n' > "$work/safe.edit"
+cp "$work/mixed.baseline" "$grant"
+cp "$grant" "$work/grant.baseline"
+cat "$work/mixed.edit" >> "$grant"
+cp "$work/mixed.edit" "$work/grant.edit"
+printf 'package fixture\nfunc task( ) { }\n' > "$missing"
+printf 'package fixture\nfunc deleted() {}\n' > "$deleted"
+rm "$deleted"
+for label in selected newline untouched nested mixed safe grant missing; do
+    case "$label" in
+      selected) file=$selected ;; newline) file=$newline ;; untouched) file=$untouched ;;
+      nested) file=$nested ;; mixed) file=$mixed ;; safe) file=$safe ;;
+      grant) file=$grant ;; missing) file=$missing ;;
+    esac
+    cp "$file" "$work/$label.before"
+done
+printf 'package fixture\n\nfunc f(s []int) []int { return s[:] }\n' > "$work/selected.expected"
+printf 'package fixture\n\nfunc g() {}\n' > "$work/newline.expected"
+printf 'package fixture\n\nfunc prior() {}\nfunc task()  {}\n' > "$work/safe.expected"
+printf 'package fixture\n\nfunc prior() {}\nfunc task()  {}\n' > "$work/grant.expected"
+
+invalid_fixture_case() {
+    # This case has its own valid target, so a block ends its entire sequence.
+    cp "$selected" "$work/invalid-target.go" || return 1
+    cp "$work/invalid-target.go" "$work/invalid-target.before" || return 1
+    gofmt -s "$work/invalid-target.go" > "$work/invalid.valid-candidate" || return 1
+    : > "$work/invalid.write-gate"
+    if ! gofmt -s "$invalid" > "$work/invalid.candidate" 2> "$work/invalid.err"; then
+        : > "$work/invalid.blocked"
+        cmp -s "$work/invalid-target.go" "$work/invalid-target.before" &&
+            : > "$work/invalid.valid-unchanged"
+        return 0
+    fi
+    gofmt -s -w "$work/invalid-target.go"
+}
+
+mixed_fixture_case() {
+    cat "$work/mixed.baseline" "$work/mixed.edit" > "$work/mixed.reconstructed" || return 1
+    gofmt -s "$mixed" > "$work/mixed.candidate" || return 1
+    : > "$work/mixed.write-gate"
+    # The exact known prior spelling is absent: this candidate alters it.
+    if ! cmp -s "$mixed" "$work/mixed.reconstructed" ||
+       ! grep -Fq 'func prior( ) { }' "$work/mixed.candidate"; then
+        : > "$work/mixed.blocked"
+        return 0
+    fi
+    gofmt -s -w "$mixed"
+}
+
+missing_fixture_case() {
+    : > "$work/missing.write-gate"
+    # Deliberately no pre-edit baseline or continuous write record exists.
+    if [ ! -e "$work/missing.baseline" ] || [ ! -e "$work/missing.write-record" ]; then
+        : > "$work/missing.blocked"
+        return 0
+    fi
+    gofmt -s -w "$missing"
+}
+
+format_fixture_sequence() {
+    # All paths here are known fixture children, not arbitrary task paths.
+    invalid_fixture_case || return 1
+    gofmt -s "$selected" > "$work/selected.candidate" || return 1
+    gofmt -s "$newline" > "$work/newline.candidate" || return 1
+    cmp -s "$selected" "$work/selected.before" && : > "$work/selected.precheck-unchanged"
+    printf '%s\n' "$deleted" > "$work/deleted.report"
+    gofmt -s -w "$selected" || return 1
+    gofmt -s "$selected" > "$work/selected.second-candidate" || return 1
+    gofmt -s -w "$newline" || return 1
+    cmp -s "$newline" "$work/newline.candidate" || return 1
+
+    mixed_fixture_case || return 1
+
+    cat "$work/safe.baseline" "$work/safe.edit" > "$work/safe.reconstructed"
+    gofmt -s "$safe" > "$work/safe.candidate" || return 1
+    # This fixture's complete known prior bytes form the exact candidate prefix.
+    if cmp -s "$safe" "$work/safe.reconstructed" &&
+       cmp -s "$work/safe.candidate" "$work/safe.expected" &&
+       grep -Fxq 'func prior() {}' "$work/safe.candidate" &&
+       grep -Fxq 'func task()  {}' "$work/safe.candidate"; then
+        : > "$work/safe.preserved"
+        gofmt -s -w "$safe" || return 1
+        cmp -s "$safe" "$work/safe.candidate" || return 1
+    fi
+
+    cat "$work/grant.baseline" "$work/grant.edit" > "$work/grant.reconstructed"
+    gofmt -s "$grant" > "$work/grant.candidate" || return 1
+    # Simulated grant applies only to this fixture's exact identified alteration.
+    if cmp -s "$grant" "$work/grant.reconstructed" &&
+       grep -Fxq 'func prior( ) { }' "$work/grant.baseline" &&
+       cmp -s "$work/grant.candidate" "$work/grant.expected" &&
+       grep -Fxq 'func prior() {}' "$work/grant.candidate"; then
+        : > "$work/grant.authorized"
+        gofmt -s -w "$grant" || return 1
+        cmp -s "$grant" "$work/grant.candidate" || return 1
+    fi
+    missing_fixture_case || return 1
+}
+format_fixture_sequence
+sequence_status=$?
+[ "$sequence_status" -eq 0 ] && pass "fixture sequence completed" ||
+    fail "fixture sequence failed (exit $sequence_status)"
+if [ -f "$work/selected.candidate" ] && cmp -s "$work/selected.expected" "$work/selected.candidate" &&
+   cmp -s "$selected" "$work/selected.candidate" && [ -f "$work/selected.precheck-unchanged" ] &&
+   [ -f "$work/selected.second-candidate" ] &&
+   cmp -s "$work/selected.candidate" "$work/selected.second-candidate"; then
+    pass "fixture simplified non-writing candidate then exact selected write"
+else
+    fail "fixture simplified candidate or selected write missing"
+fi
+if cmp -s "$newline" "$work/newline.expected" && cmp -s "$untouched" "$work/untouched.before" &&
+   cmp -s "$nested" "$work/nested.before" && [ -f "$work/deleted.report" ] &&
+   grep -Fxq "$deleted" "$work/deleted.report"; then
+    pass "fixture newline argument, untouched sibling and nested module, deleted path reported"
+else
+    fail "fixture newline, untouched files or deletion report differs"
+fi
+if [ -f "$work/invalid.blocked" ] && [ -f "$work/invalid.valid-unchanged" ] &&
+   [ -f "$work/invalid.write-gate" ] &&
+   cmp -s "$work/invalid-target.go" "$work/invalid-target.before"; then
+    pass "fixture invalid precheck blocks all writes"
+else
+    fail "fixture invalid precheck did not block writes"
+fi
+if [ -f "$work/mixed.blocked" ] && [ -f "$work/mixed.write-gate" ] &&
+   cmp -s "$mixed" "$work/mixed.before"; then
+    pass "fixture mixed prior content blocks without authorization"
+else
+    fail "fixture mixed prior content was not safely blocked"
+fi
+if cmp -s "$safe" "$work/safe.expected" && [ -f "$work/safe.preserved" ]; then
+    pass "fixture known prior content preserved"
+else
+    fail "fixture known preservation case differs"
+fi
+if cmp -s "$grant" "$work/grant.expected" && [ -f "$work/grant.authorized" ]; then
+    pass "fixture simulated grant covers identified alteration only"
+else
+    fail "fixture simulated authorization case differs"
+fi
+if [ -f "$work/missing.blocked" ] && [ -f "$work/missing.write-gate" ] &&
+   cmp -s "$missing" "$work/missing.before"; then
+    pass "fixture missing pre-edit baseline blocks"
+else
+    fail "fixture missing baseline was not blocked"
+fi
 
 real=$(PATH=${PATH#"$work/bin:"} command -v go-taste || :)
 if [ -z "$real" ]; then
@@ -147,7 +338,7 @@ if not isinstance(data, dict) or "Enabled" not in data:
     sys.exit(2)
 enabled = data["Enabled"] or []
 expected = {"nolintlint", "commentlint", "gocognit", "gocyclo", "funlen",
-            "varnamelen", "dupl", "nestif", "revive"}
+            "varnamelen", "dupl", "nestif", "revive", "govet"}
 sys.exit(0 if {item["name"] for item in enabled} == expected and len(enabled) == len(expected) else 1)
 ' "$work/linters.json"; then
     pass "real selection enables exactly requested linters"
@@ -167,6 +358,53 @@ else
 fi
 
 # These exercise actual run behavior, not just configuration parsing.
+mkdir -p "$work/vet-module"
+printf 'module example.com/vet\n\ngo 1.24\n' > "$work/vet-module/go.mod"
+cat > "$work/vet-module/fixture.go" <<'GO'
+package fixture
+
+import "fmt"
+
+func Print() { fmt.Printf("%d", "wrong") }
+GO
+sh "$runner" "$work/vet-module" > "$work/vet-printf.out" 2>&1
+status=$?
+if [ "$status" -eq 1 ] && grep -Fq 'printf:' "$work/vet-printf.out" &&
+   grep -Fq '(govet)' "$work/vet-printf.out"; then
+    pass "govet default printf analyzer reports malformed format argument"
+else
+    fail "govet default printf diagnostic missing (exit $status)"; cat "$work/vet-printf.out"
+fi
+
+cat > "$work/vet-module/fixture.go" <<'GO'
+package fixture
+
+func Dereference(value *int) int {
+	if value == nil {
+		return *value
+	}
+	return 0
+}
+GO
+sh "$runner" "$work/vet-module" > "$work/vet-nilness.out" 2>&1
+status=$?
+if [ "$status" -eq 0 ]; then
+    pass "default govet does not enable nilness"
+else
+    fail "nilness fixture produced an unexpected diagnostic (exit $status)"; cat "$work/vet-nilness.out"
+fi
+# Prove the same fixture triggers nilness when explicitly enabled in a copy.
+awk '/^  settings:$/ { print; print "    govet:"; print "      enable:"; print "        - nilness"; next } { print }' \
+    "$config" > "$work/vet-nilness-control.yml"
+(cd "$work/vet-module" && "$real" run --config "$work/vet-nilness-control.yml" --enable-only govet ./...) > "$work/vet-nilness-control.out" 2>&1
+status=$?
+if [ "$status" -eq 1 ] && grep -Fq 'nilness:' "$work/vet-nilness-control.out" &&
+   grep -Fq '(govet)' "$work/vet-nilness-control.out"; then
+    pass "nilness fixture has an explicitly enabled positive control"
+else
+    fail "nilness positive control diagnostic missing (exit $status)"; cat "$work/vet-nilness-control.out"
+fi
+
 mkdir -p "$work/selected-module"
 printf 'module example.com/selected\n\ngo 1.24\n' > "$work/selected-module/go.mod"
 printf 'package fixture\nfunc Unformatted( ) { }\n' > "$work/selected-module/fixture.go"

@@ -21,5 +21,5 @@ apply them only when appropriate under the dispatcher's precedence.
 
 ## Go-specific preferences
 
-- For Go, use `gofmt` as the formatting route; idiomatic MixedCaps names and
-  short, clear package names can aid consistency.
+- For Go, idiomatic MixedCaps names and short, clear package names can aid
+  consistency.

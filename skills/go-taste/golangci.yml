@@ -11,6 +11,7 @@ linters:
     - dupl
     - nestif
     - revive
+    - govet
   settings:
     funlen:
       lines: 15

@@ -151,7 +151,7 @@ For each discovered skill:
 
 ### Review-code preferences
 
-`review-code` is one discoverable skill. Its `principles`, `design-patterns`,
+`review-code` is one discoverable skill. Its `principle`,
 `smells-refactoring`, `test-cases`, and `style` directories are supporting
 resources, not separate skills. Inventory applicable discovery and configuration
 locations for old `review-code-principles`, `review-code-design-partners`,
@@ -160,22 +160,14 @@ locations for old `review-code-principles`, `review-code-design-partners`,
 assume a missing entry at one location is absent everywhere. An inaccessible or
 ambiguous location is not proof of absence.
 
-Personal guidance lives outside installed skill directories:
-
-- `~/.config/opencode/review-code/shared.md` applies across specialists.
-- `~/.config/opencode/review-code/specialists/style.md`, `test-cases.md`,
-  `principles.md`, `smells-refactoring.md`, and `design-patterns.md` apply to
-  their matching specialists.
-
-These files are optional; do not invent preferences or install repository
-defaults as personal guidance. Bundled `review-code/general-preferences.md`
-and each specialist's `general-preferences.md` provide separate contextual
-general guidance, not personal preferences. Resolution is mandatory central guidance >
-matching specialist personal guidance > shared personal guidance > evidenced
-project conventions > matching specialist general guidance > shared general
-guidance. Merge nonconflicting applicable rules, keeping their sources labeled. Report relevant
-conflicting sources and the effective decision without unnecessarily revealing
-personal content. Unreadable sources
+Optional external personal files, including those under
+`~/.config/opencode/review-code/`, must be preserved but are not read as
+review guidance. Bundled `review-code/general-preferences.md` and each
+specialist's matching `general-preferences.md` provide contextual general
+guidance. Resolution is mandatory central guidance > evidenced project
+conventions > matching specialist general guidance > shared general guidance.
+Merge nonconflicting applicable rules, keeping their sources labeled. Report relevant
+conflicting sources and the effective decision. Unreadable sources
 and rules whose meaning or applicability is ambiguous are reported as
 limitations; ignore unresolved rules and apply resolvable guidance normally.
 

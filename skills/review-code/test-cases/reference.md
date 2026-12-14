@@ -41,8 +41,7 @@ disclosure.
    proportionate correction, distinguishing uncertainty from observed facts.
    Follow Review's impact and confidence policy.
 
-Coordinate with [principles](../principles/reference.md) for general design and testability,
-[design-patterns](../design-patterns/reference.md) for collaboration and design alternatives, and
+Coordinate with [principles](../principle/reference.md) for general design and testability,
 [smells/refactoring](../smells-refactoring/reference.md) for smells and behavior-preserving
 refactoring. This skill focuses on test-case value and validity; report an
 underlying issue once rather than duplicating it across skills.

@@ -1,5 +1,0 @@
-version: v2.1.6
-name: go-taste
-plugins:
-  - module: example.com/go-taste/commentlint
-    path: ./commentlint

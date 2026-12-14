@@ -29,28 +29,6 @@ steps below to assess a manual update: obtain separate per-file consent for
 eligible maintained files, preserve customizations, and never automatically
 overwrite them. The installer does not perform that update.
 
-If the installer skips the Build agent, Build contract, or `go-taste` skill,
-it warns that go-taste activation may be incomplete. Skill discovery or copied
-files alone do not establish effective Build instructions or an actual lint
-invocation. Use the guided agent and skill steps below to assess an update,
-with specific consent for each eligible maintained file; preserve customizations
-and leave an untouched skill directory unpopulated. The installer does not
-perform that update or install lint tools. Existing `go-lint` installations are
-not migrated or removed and may be stale; assess them separately with consent.
-Skipped existing skills and contracts remain stale until separately assessed
-and updated with the applicable consent; copying other files does not update them.
-
-The `go-taste` skill's runner requires a verified `go-taste` v2.1.6 binary
-on PATH with the matching `commentlint` module plugin. The runner explicitly
-selects its bundled `golangci.yml`; invoking the binary directly does not imply
-that config is selected. Verify provenance,
-plugin loading and a real diagnostic; the version alone is insufficient, and
-there is no stock-binary fallback. Building or obtaining the binary can require
-downloads and other writes and needs separate authorization. The installer does
-not provision it. Any binary placement or user installation upgrade requires
-separate consent and authority. If the prerequisites cannot be established,
-report linting blocked rather than claiming success.
-
 An interrupted agent publication can leave the installed agent hardlinked to
 an `.install.*` staging file. A retry rejects the hardlink and, when it finds
 matching inode metadata, reports the exact possible staging file path. Preserve

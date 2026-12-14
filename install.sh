@@ -6,10 +6,6 @@ review_notice() {
   printf '%s\n' 'INCOMPLETE: An updated review-code skill was not established.'
   printf '%s\n' 'Use the guided update in INSTALL.md with separate consent for eligible maintained files; preserve customizations and never automatically overwrite them.'
 }
-go_taste_notice() {
-  printf '%s\n' 'INCOMPLETE: go-taste activation may be incomplete because the above artifact was skipped.'
-  printf '%s\n' 'Use the guided update in INSTALL.md with separate consent for eligible maintained files; preserve customizations and never automatically overwrite them.'
-}
 stop() {
   printf 'Installation stopped: %s\n' "$*" >&2
   exit 1
@@ -168,7 +164,6 @@ for a in $agents; do
   target=$dest/agents/$a.md
   if [ -e "$target" ] || [ -L "$target" ]; then
     printf 'Skipped existing agent file: %s\n' "$target"
-    [ "$a" != build ] || go_taste_notice
     continue
   fi
   if ! mkdir -p "$dest/agents"; then report "$i"; exit 1; fi
@@ -214,7 +209,6 @@ fi
 i=$((i + 1))
 if [ -e "$build_contract_target" ] || [ -L "$build_contract_target" ]; then
   printf 'Skipped existing Build contract: %s\n' "$build_contract_target"
-  go_taste_notice
 else
   if ! mkdir -p "$dest/agents"; then report "$i"; exit 1; fi
   build_contract_stage=$(mktemp -d "$dest/agents/.install.XXXXXXXX") || { report "$i"; exit 1; }
@@ -246,7 +240,6 @@ for src in "$repo"/skills/*; do
   if [ -d "$target" ]; then
     printf 'Skipped existing skill directory: %s\n' "$target"
     [ "${src##*/}" != review-code ] || review_skipped=1
-    [ "${src##*/}" != go-taste ] || go_taste_notice
     continue
   fi
   if ! mkdir -p "$dest/skills"; then report "$i"; exit 1; fi

@@ -94,6 +94,11 @@ not assumed.
 
 For coordinated work, Orchestro invokes Forge. Its authoritative workflow is
 `skills/forge/ForgeReviewPolicy.tla`, interpreted and applied by the agent.
+Before that workflow the invoking agent runs the bundled `grilling` skill to
+define and obtain explicit user confirmation of activity scope. Missing or
+incomplete grilling blocks the workflow; only the invoking agent talks to the
+user, not workers. Higher-priority instructions and Orchestro's worker authority
+govern the upstream skill. This gate does not apply to bounded work outside Forge.
 Forge preserves independent review, applicable approval of the exact plan
 version (including deliverable-only work), and user authorization and plan
 authority for publication. Material changes require appropriate review and
@@ -181,6 +186,12 @@ After copying, confirm that each installed skill directory contains its
 installed skill directory. Check supporting-file links too. Report each skill
 discovered, the files copied, and any overwrite or deletion that was
 approved, skipped, or left incomplete.
+
+The bundled `grilling` skill is unmodified upstream content from
+[`skills/productivity/grilling/SKILL.md`](https://github.com/mattpocock/skills/blob/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf/skills/productivity/grilling/SKILL.md)
+at commit `dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf`. Its MIT notice is
+included in `skills/grilling/LICENSE`. Bundling does not establish runtime
+discovery or successful invocation; verify those in the target installation.
 
 ## 4. Merge the configuration
 

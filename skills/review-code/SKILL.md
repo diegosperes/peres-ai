@@ -5,11 +5,10 @@ description: Use when reviewing code or a code revision for quality and correctn
 
 # Review Code
 
-Dispatch four independent `review` agents in parallel, each reviewing the same
+Dispatch three independent `review` agents in parallel, each reviewing the same
 code scope using its assigned material:
 
 - Principles: [reference](principle/reference.md)
-- Smells/refactoring: [reference](smells-refactoring/reference.md) and [catalog](smells-refactoring/catalog.md)
 - Style: [reference](style/reference.md)
 - Test cases: [reference](test-cases/reference.md)
 

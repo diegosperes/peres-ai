@@ -152,7 +152,7 @@ For each discovered skill:
 ### Review-code preferences
 
 `review-code` is one discoverable skill. Its `principle`,
-`smells-refactoring`, `test-cases`, and `style` directories are supporting
+`test-cases`, and `style` directories are supporting
 resources, not separate skills. Inventory applicable discovery and configuration
 locations for old `review-code-principles`, `review-code-design-partners`,
 `review-code-smells-refactoring`, `review-code-test-cases`, and

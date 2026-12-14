@@ -144,7 +144,7 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
   P="$D/review-code"
   mkdir -p "$T/repo/skills/review-code"
   printf 'new review skill\n' > "$T/repo/skills/review-code/SKILL.md"
-  for specialist in style test-cases principle smells-refactoring; do
+  for specialist in style test-cases principle; do
     mkdir -p "$T/repo/skills/review-code/$specialist"
     printf 'new %s reference\n' "$specialist" > "$T/repo/skills/review-code/$specialist/reference.md"
   done
@@ -159,7 +159,7 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       # Use the actual bundled files in an otherwise synthetic source tree.
       # Missing source files or a copy that omits one must fail this case.
       : > "$T/out"
-      for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principle/general-preferences.md smells-refactoring/general-preferences.md; do
+      for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principle/general-preferences.md; do
         [ -f "$ROOT/skills/review-code/$relative" ] || fail "missing bundled general guidance: $relative"
         cp "$ROOT/skills/review-code/$relative" "$T/repo/skills/review-code/$relative"
       done
@@ -171,13 +171,13 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       fi
       run y || fail 'general guidance installation failed'
       if [ "$MIGRATION_CASE" = general-fresh ]; then
-        for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principle/general-preferences.md smells-refactoring/general-preferences.md; do
+        for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principle/general-preferences.md; do
           cmp -s "$ROOT/skills/review-code/$relative" "$D/skills/review-code/$relative" || fail "bundled general guidance not copied: $relative"
         done
       else
         contains "$D/skills/review-code/SKILL.md" EXISTING_SKILL || fail 'existing skill changed'
         contains "$D/skills/review-code/style/general-preferences.md" EXISTING_GENERAL || fail 'existing general guidance changed'
-        for relative in general-preferences.md test-cases/general-preferences.md principle/general-preferences.md smells-refactoring/general-preferences.md; do
+        for relative in general-preferences.md test-cases/general-preferences.md principle/general-preferences.md; do
           [ ! -e "$D/skills/review-code/$relative" ] || fail "general guidance added to skipped skill: $relative"
         done
         contains "$P/shared.md" PERSONAL_SHARED && contains "$P/specialists/style.md" PERSONAL_STYLE || fail 'personal guidance changed'

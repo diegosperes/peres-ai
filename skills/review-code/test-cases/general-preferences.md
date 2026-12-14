@@ -1,28 +1,33 @@
 # Test Cases General Guidance
 
-These contextual suggestions are not personal preferences or requirements;
-apply them only when appropriate under the dispatcher's precedence.
-
 ## Language-agnostic
 
-- Straight-line tests can make intent easier to follow; deterministic
-  synchronization or controllable time can avoid flaky time-based sleeps.
-- Prefer one clear behavior or intention per case, with descriptive names and
-  useful failure messages. Multiple assertions can clarify the same behavior.
+- Establish expected behavior independently of implementation from available
+  requirements, contracts, risks, and regression evidence; note uncertainty.
+  Let evidenced risks guide normal, boundary, failure, and regression coverage.
+- Check that assertions distinguish required outcomes from plausible errors.
+  When appropriate, mock the immediate dependency boundary and check the
+  application outcome and relevant arguments, not just the stub; excessive
+  mocking can hide interactions or failures.
+- Preserve distinct coverage: evidence is required before recommending deletion
+  or consolidation; it must show that required distinct coverage will remain.
+  Repetition or readability alone is not evidence; check available contracts,
+  history, and regression context. If significance is unknown, seek evidence or
+  suggest characterization, and do not claim removal is safe.
+- Favor reliable, isolated tests with clear intent: one behavior per case,
+  descriptive names, useful failure messages, and visible setup and assertions.
+  Multiple assertions can clarify one behavior. Prefer deterministic
+  synchronization or controllable time over flaky sleeps.
 - Aim for at most three lines per case, excluding setup and simple helpers,
   while keeping intention, expected outcome, and assertions visible. Do not
-  hide important details to meet this aspiration; length alone is not a defect.
-  Avoid layers of helpers that obscure what the test establishes.
-- When mocking is appropriate, mock the immediate dependency boundary and
-  check the application outcome and relevant arguments, not just the stub.
-- Preserve distinct coverage; readability or consolidation is not evidence
-  that a case can be removed.
+  hide details behind helpers to meet this aspiration; length alone is not a
+  defect.
 
 ## Go
 
-- Group related Go tests. Prefer one top-level test for a struct or standalone function, using descriptive `t.Run` subtests for its behaviors and scenarios. Within a behavior, use a table when its scenarios share a clear structure. Keep each case independently runnable and give parallel cases independent state.
-- Where appropriate, prefer small, clear table-driven tests without
-  proliferating tiny tables. Show scenario inputs and expected outcomes in
-  rows, and keep shared assertions easy to find.
-- Use `t.Parallel` as a standard when tests have independent state; shared
-  mutable state calls for appropriate isolation or sequential execution.
+- Group related tests; prefer one top-level test per struct or standalone
+  function, with descriptive `t.Run` subtests. Where scenarios share a clear
+  structure, prefer a small table showing inputs and expected outcomes, with
+  shared assertions easy to find; avoid proliferating tiny tables.
+- Keep cases independently runnable and use `t.Parallel` as a standard when
+  state is independent. Isolate shared mutable state or run sequentially.

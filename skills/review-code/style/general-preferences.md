@@ -1,8 +1,5 @@
 # Style General Guidance
 
-These contextual suggestions are not personal preferences or requirements;
-apply them only when appropriate under the dispatcher's precedence.
-
 ## Language-agnostic preferences
 
 - Prefer concise, focused, readable code, with clarity over shortness. Use

@@ -82,6 +82,27 @@ def evaluate(s, ref, grilling_present=None, grilling_content=None, skill_dir=Non
     "installer model reference": "ForgeReviewPolicy.tla" in i and "search` → `plan" not in i,
 }
 checks = evaluate(s, ref)
+clarification_sentence = "For scope clarification, invoke only `grilling`; do not run other scope-clarification skills concurrently."
+def no_mandatory_brainstorming(skill):
+    return re.search(
+        r"(?:must|only after)[^.]*brainstorming|brainstorming[^.]*must",
+        skill, re.I | re.S) is None
+clarification_checks = {
+    "scope clarification is limited to grilling": clarification_sentence in s,
+    "grilling prerequisite and explicit confirmation preserved": (
+        "Invoke the bundled [grilling](../grilling/SKILL.md) skill using the available Skill interface"
+        in s and "The user must explicitly confirm shared understanding" in s
+        and "a request, silence, or prior approval is not confirmation of this grilling" in s
+    ),
+    "incomplete grilling blocks Forge workflow": re.search(
+        r"if grilling is incomplete,\s*cancelled,\s*or scope confirmation is absent,[^.]*do not begin the forge workflow",
+        s, re.I | re.S) is not None,
+    "no mandatory brainstorming sequence": no_mandatory_brainstorming(s),
+    "other scope clarification skills are not concurrent": (
+        re.search(r"do not run other scope-clarification skills concurrently", s, re.I) is not None
+        and re.search(r"(?:run|invoke|perform)[^.\n]*brainstorming[^.\n]*concurrently", s, re.I) is None
+    ),
+}
 checks["no caller-specific identity in active Forge material"] = not any(
     re.search(r"orchestro", p.read_text(), re.I)
     for p in (r / "skills/forge").rglob("*") if p.is_file()
@@ -120,6 +141,8 @@ for worker, statuses in worker_statuses.items():
     for kind, status in zip(("blocked", "escalation"), statuses):
         checks[f"no detected {worker} {kind} status exception (textual)"] = not contradictory_status_exception(s + "\n" + ref, worker, status)
 for name, passed in checks.items():
+    print(("PASS: " if passed else "FAIL: ") + name)
+for name, passed in clarification_checks.items():
     print(("PASS: " if passed else "FAIL: ") + name)
 mutations = [
     ("grilling expands beyond scope", "grilling scope limit",
@@ -263,6 +286,16 @@ for name, skill, supporting, expected in [
     caught = not evaluate(skill, supporting)[expected]
     print(("PASS: " if caught else "FAIL: ") + "mutant " + name)
     mutants_ok &= caught
+for name, mutant, expected in [
+    ("missing scope-clarification limit", s.replace(clarification_sentence, "Clarify scope as needed."), "scope clarification is limited to grilling"),
+    ("mandatory brainstorming added", s + "\nThe invoking agent must invoke brainstorming after grilling.", "no mandatory brainstorming sequence"),
+]:
+    if expected == "scope clarification is limited to grilling":
+        passed = clarification_sentence not in mutant
+    else:
+        passed = not no_mandatory_brainstorming(mutant)
+    print(("PASS: " if passed else "FAIL: ") + "mutant " + name)
+    mutants_ok &= passed
 build_bullet = next((line for line in ref.splitlines(keepends=True) if line.startswith("- Build:")), "")
 evidence_rule = ("Verify local evidence and applicable rubrics; cite the Search brief for external claims. "
                  "Mark unverifiable items; never accept solely on author assertions.")
@@ -283,9 +316,11 @@ for name, before, after, expected in [
     print(("PASS: " if caught else "FAIL: ") + "mutant " + name +
           (" rejected by " + expected if caught else "; actual failures: " + repr(failed)))
     mutants_ok &= caught
-if not all(checks.values()) or not mutants_ok: sys.exit(1)
+if not all(checks.values()) or not all(clarification_checks.values()) or not mutants_ok: sys.exit(1)
 PY
 printf 'y\n' | HOME="$T/home" sh "$ROOT/install.sh" > "$T/install.out"
+cmp "$ROOT/skills/forge/SKILL.md" "$T/home/.config/opencode/skills/forge/SKILL.md"
+echo 'PASS: Forge skill installed byte-identically'
 for ext in tla cfg; do
   cmp "$ROOT/skills/forge/ForgeReviewPolicy.$ext" "$T/home/.config/opencode/skills/forge/ForgeReviewPolicy.$ext"
 done

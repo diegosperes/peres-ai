@@ -5,7 +5,11 @@ description: "Use when coordinating evidence, planning, implementation, and inde
 
 # Forge
 
-At the beginning, the invoking agent must perform this prerequisite itself: Invoke the bundled [grilling](../grilling/SKILL.md) skill using the available Skill interface to define and confirm the activity scope with the user before reading `ForgeReviewPolicy.tla`. The user must explicitly confirm shared understanding; a request, silence, or prior approval is not confirmation of this grilling.
+At the beginning, the invoking agent must perform this prerequisite itself: Invoke the bundled [grilling](../grilling/SKILL.md) skill using the available Skill interface to define and confirm the activity scope with the user before reading `ForgeReviewPolicy.tla`. Complete grilling before proceeding. The user must explicitly confirm shared understanding; a request, silence, or prior approval is not confirmation of this grilling.
+
+For scope clarification, invoke only `grilling`; do not run other scope-clarification skills concurrently.
+
+If grilling is incomplete, cancelled, or scope confirmation is absent, do not begin the Forge workflow; stop and report the incomplete prerequisite to the invoking agent. Do not read `ForgeReviewPolicy.tla` or dispatch workers until the gate is satisfied.
 
 Limit grilling to defining and confirming the activity scope. Ordinary in-scope design and implementation decisions remain autonomous under higher-priority instructions; do not ask the user to decide them merely because grilling suggests it. Normal scope confirmation is not an escalation.
 

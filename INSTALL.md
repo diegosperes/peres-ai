@@ -92,12 +92,12 @@ available; otherwise it asks the user directly for clarification when needed.
 Skill discovery and availability must be verified in the target installation,
 not assumed.
 
-For coordinated work, Orchestro invokes Forge: `search` → `plan` → independent
-`review` → explicit user approval of the exact plan version → `build` →
-independent `review`. This gate also applies to deliverable-only plans; material
-changes require a new version and renewed approval. Forge verifies approval
-before dispatch and requires both an explicit user request and plan authority
-for publication. Outside Forge, explicitly authorized bounded actions such as a
+For coordinated work, Orchestro invokes Forge. Its authoritative workflow is
+`skills/forge/ForgeReviewPolicy.tla`, interpreted and applied by the agent.
+Forge preserves independent review, applicable approval of the exact plan
+version (including deliverable-only work), and user authorization and plan
+authority for publication. Material changes require appropriate review and
+renewed approval. Outside Forge, explicitly authorized bounded actions such as a
 git push or PR comment can be delegated without a plan; credentials and
 capability must not be assumed. Search remains evidence-only, Plan tool-free,
 Review read-only, and Build works within supplied authorization and ownership.

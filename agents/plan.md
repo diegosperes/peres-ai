@@ -1,5 +1,6 @@
 ---
 description: Strict tool-free planner using the supplied request and evidence
+model: openai/gpt-6.3-astra#medium
 mode: subagent
 permissions:
   - action: "*"

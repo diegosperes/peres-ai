@@ -1,5 +1,6 @@
 ---
 description: Collects all local and external evidence for a scoped question without changing anything
+model: openai/gpt-6.1-terra#high
 mode: subagent
 permissions:
   - action: "*"

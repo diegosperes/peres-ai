@@ -1,5 +1,6 @@
 ---
 description: Independently reviews a plan or an implementation against the request, evidence, and approved plan
+model: openai/gpt-6.1-terra#high
 mode: subagent
 permissions:
   - action: "*"

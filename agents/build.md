@@ -1,5 +1,6 @@
 ---
 description: Executes authorized bounded work and runs focused checks
+model: openai/gpt-6-luna#high
 mode: subagent
 permissions:
   - action: "*"

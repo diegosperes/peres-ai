@@ -11,32 +11,25 @@ conflicting configuration value without the specific consent described below.
 The numbered steps are a **guided, manual** installation; the assistant must
 perform the steps and obtain the specified consent. Alternatively, on a
 supported POSIX shell, the user can run `sh install.sh` from this repository.
-The script copies agents and skills after confirmation; it does **not**
+**Warning: `sh install.sh` overwrites matching bundled agent and
+contract files and deletes and replaces each matching bundled skill directory
+in its entirety. Custom files, personal preferences, and other destination-only
+contents inside those skill directories are lost. There is no backup.** Preserve
+anything you need before running it.
+
+Before making changes, the script warns and asks for confirmation. Enter `y` or
+`yes` (case-insensitive) to proceed. No, an empty or unrecognized answer, or EOF
+cancels without filesystem writes, including directory creation.
+
+The script does **not**
 merge OpenCode configuration, install Superpowers, reload OpenCode, or perform
 the guided verification. Those remain separate manual steps with their applicable consent.
 
-Before its single confirmation, the script lists agent, contract, and skill
-destinations.
-Declining or EOF cancels without changes.
-The script skips existing agent files and skill directories, checks unsafe paths,
-and stops on errors. It does not roll back; failures can leave partial results.
-It reports planned, skipped, completed, failed, and unattempted item status for
-agent, contract, and skill installation.
-
-If the shell installer skips an existing `review-code` skill, it reports the
-installation as incomplete. Follow the guided skill
-steps below to assess a manual update: obtain separate per-file consent for
-eligible maintained files, preserve customizations, and never automatically
-overwrite them. The installer does not perform that update.
-
-An interrupted agent publication can leave the installed agent hardlinked to
-an `.install.*` staging file. A retry rejects the hardlink and, when it finds
-matching inode metadata, reports the exact possible staging file path. Preserve
-the destination and all other files. Inspect that path and confirm it is only a
-redundant link to the destination; if certain and authorized, unlink only that
-staging file, then remove its directory only if empty. Never recursively delete
-the staging directory. If uncertain, preserve everything and seek help before
-retrying. Other hardlinks remain unsafe and are not automatically removed.
+Unrelated agent files, unrelated skill directories, and external review-code
+preferences are left untouched. The script does not check paths or symlinks,
+block on migration journals, stage changes, or roll back; errors can leave
+partial results. The guided manual route below has different preservation and
+consent rules and does not describe safeguards implemented by the script.
 
 ## 1. Inspect before changing anything
 
@@ -87,8 +80,9 @@ five files from this repository's `agents/` to that directory:
 The Search, Review, Build, and Plan behavioral contracts,
 `search.contract.yaml`, `review.contract.yaml`, `build.contract.yaml`, and
 `plan.contract.yaml`, are copied alongside their agent files as separate
-maintained artifacts. Preserve them separately from the agent files; the
-installer skips existing contracts to preserve customizations.
+maintained artifacts. Preserve them separately from the agent files. The shell
+installer overwrites matching contracts; the manual rules below apply only to
+the guided route.
 
 `orchestro` is the primary entry point and required default agent. It is
 read-only and can route bounded requests directly to `search`, `plan`,
@@ -171,15 +165,15 @@ conflicting sources and the effective decision. Unreadable sources
 and rules whose meaning or applicability is ambiguous are reported as
 limitations; ignore unresolved rules and apply resolvable guidance normally.
 
-The shell installer copies the bundled general files with a fresh skill, but
-skips the whole existing `review-code` directory and reports the update
-incomplete; it does not add the new files to that directory. Use the guided
-per-file consent and customization safeguards above for any manual update.
+The shell installer replaces the entire existing `review-code` skill directory,
+including its bundled general files and any custom files within it. Use the
+guided per-file consent and customization safeguards above for a manual update.
 
 An existing `review-code/specialists/.migration-<specialist>.pending` from an
-earlier unshipped version is unresolved. Preserve the journal, destination and
-remaining sources; do not inspect or change the journal. Stop and seek authorized
-manual reconciliation before retrying. Effective reads and live discovery are
+earlier unshipped version is unresolved. For the guided route, preserve the
+journal, destination and remaining sources; do not inspect or change the journal.
+Stop and seek authorized manual reconciliation before proceeding. The shell
+installer does not check for or block on journals. Effective reads and live discovery are
 not established merely by copying; report them as unverified if not checked.
 
 After copying, confirm that each installed skill directory contains its

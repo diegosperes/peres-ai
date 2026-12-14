@@ -155,7 +155,101 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
   put() { mkdir -p "$(dirname "$1")"; printf '%s\n' "$2" > "$1"; }
   contains() { [ -f "$1" ] && grep -Fq "$2" "$1"; }
   case "$MIGRATION_CASE" in
-    general-fresh|general-skip)
+    cancel-*)
+      input=${MIGRATION_CASE#cancel-}
+      if [ "$input" != fresh ]; then
+        put "$D/agents/orchestro.md" OLD_AGENT
+        put "$D/agents/search.contract.yaml" OLD_CONTRACT
+        put "$D/skills/space skill/SKILL.md" OLD_SKILL
+        put "$D/skills/space skill/extra" EXTRA
+        cp -R "$T/home" "$T/before"
+      fi
+      case "$input" in
+        eof|fresh) (cd "$T/work"; HOME="$T/home" sh "$T/repo/install.sh" </dev/null) >"$T/out" 2>&1 ;;
+        empty) run '' ;;
+        no) run n ;;
+        other) run maybe ;;
+      esac
+      if [ "$input" = fresh ]; then
+        [ ! -e "$T/home/.config" ] || fail 'cancellation created destination'
+      else
+        diff -r "$T/before" "$T/home" || fail "cancellation changed existing home: $input"
+      fi
+      grep -qi cancel "$T/out" || fail 'cancellation not reported'
+      ;;
+    confirmation-warning)
+      run y || fail 'confirmed installation failed'
+      grep -qi 'agent and contract files.*overwritten' "$T/out" || fail 'agent and contract overwrite warning missing'
+      grep -qi 'skill directories.*entirely replaced' "$T/out" || fail 'skill directory replacement warning missing'
+      grep -qi 'extra files.*lost' "$T/out" || fail 'extra files warning missing'
+      grep -qi 'proceed.*y/n' "$T/out" || fail 'yes/no prompt missing'
+      ;;
+    yes-variants)
+      for answer in y Y yes YES YeS yEs; do
+        run "$answer" || fail "confirmation failed: $answer"
+        cmp -s "$T/repo/agents/orchestro.md" "$D/agents/orchestro.md" || fail "confirmation not accepted: $answer"
+        rm "$D/agents/orchestro.md"
+      done
+      ;;
+    direct-replacement)
+      for name in orchestro.md search.md plan.md review.md build.md search.contract.yaml review.contract.yaml build.contract.yaml plan.contract.yaml; do
+        put "$D/agents/$name" "old $name"
+      done
+      mkdir -p "$T/repo/skills/space skill/nested/.hidden" "$T/repo/skills/dynamic-extra/.hidden"
+      put "$T/repo/skills/space skill/nested/.hidden/data" 'new nested hidden'
+      put "$T/repo/skills/dynamic-extra/SKILL.md" 'dynamic skill'
+      put "$T/repo/skills/dynamic-extra/.hidden/data" 'dynamic hidden'
+      for name in SKILL.md personal-preference.md nested/.hidden/data; do
+        put "$D/skills/space skill/$name" "old $name"
+      done
+      put "$D/skills/space skill/.extra" 'extra hidden'
+      put "$D/skills/space skill/nested/extra" 'extra nested'
+      put "$D/agents/unrelated.md" unrelated
+      put "$D/skills/go-lint/extra" legacy
+      put "$P/shared.md" shared
+      put "$P/specialists/style.md" specialist
+      run y || fail 'direct replacement failed after confirmation'
+      for name in orchestro.md search.md plan.md review.md build.md search.contract.yaml review.contract.yaml build.contract.yaml plan.contract.yaml; do
+        cmp -s "$T/repo/agents/$name" "$D/agents/$name" || fail "matching agent or contract not replaced: $name"
+      done
+      for name in SKILL.md personal-preference.md nested/.hidden/data; do
+        cmp -s "$T/repo/skills/space skill/$name" "$D/skills/space skill/$name" || fail "matching skill file not replaced: $name"
+      done
+      cmp -s "$T/repo/skills/dynamic-extra/.hidden/data" "$D/skills/dynamic-extra/.hidden/data" || fail 'dynamic hidden file missing'
+      [ ! -e "$D/skills/space skill/.extra" ] && [ ! -e "$D/skills/space skill/nested/extra" ] || fail 'destination-only skill content survived'
+      diff -r "$T/repo/skills/space skill" "$D/skills/space skill" || fail 'skill directory differs from source'
+      contains "$D/agents/unrelated.md" unrelated && contains "$D/skills/go-lint/extra" legacy && contains "$P/shared.md" shared && contains "$P/specialists/style.md" specialist || fail 'unrelated content changed'
+      ;;
+    fresh-confirmation)
+      run yes || fail 'fresh installation failed after confirmation'
+      for name in orchestro.md search.md plan.md review.md build.md search.contract.yaml review.contract.yaml build.contract.yaml plan.contract.yaml; do
+        cmp -s "$T/repo/agents/$name" "$D/agents/$name" || fail "fresh agent or contract missing: $name"
+      done
+      for src in "$T/repo"/skills/*; do
+        diff -r "$src" "$D/skills/${src##*/}" || fail "fresh skill differs: ${src##*/}"
+      done
+      ;;
+    pending|pending-test-cases)
+      specialist=style; [ "$MIGRATION_CASE" != pending-test-cases ] || specialist=test-cases
+      put "$P/specialists/.migration-$specialist.pending" JOURNAL_SENTINEL
+      put "$P/shared.md" SHARED_SENTINEL
+      run y || fail 'pending journal blocked installation'
+      contains "$P/specialists/.migration-$specialist.pending" JOURNAL_SENTINEL && contains "$P/shared.md" SHARED_SENTINEL || fail 'external preferences changed'
+      cmp -s "$T/repo/agents/orchestro.md" "$D/agents/orchestro.md" || fail 'pending journal prevented installation'
+      ;;
+    direct-modes)
+      put "$D/agents/orchestro.md" old
+      put "$D/agents/search.md" old
+      put "$D/agents/unrelated.md" unrelated
+      chmod 640 "$D/agents/orchestro.md"
+      chmod 604 "$D/agents/search.md"
+      chmod 600 "$D/agents/unrelated.md"
+      run y || fail 'mode fixture installation failed'
+      cmp -s "$T/repo/agents/orchestro.md" "$D/agents/orchestro.md" && cmp -s "$T/repo/agents/search.md" "$D/agents/search.md" || fail 'mode fixture files not replaced'
+      [ "$(stat -f %Lp "$D/agents/orchestro.md")" = 640 ] && [ "$(stat -f %Lp "$D/agents/search.md")" = 604 ] && [ "$(stat -f %Lp "$D/agents/unrelated.md")" = 600 ] || fail 'destination mode changed'
+      contains "$D/agents/unrelated.md" unrelated || fail 'unrelated mode fixture changed'
+      ;;
+    general-fresh|general-replacement)
       # Use the actual bundled files in an otherwise synthetic source tree.
       # Missing source files or a copy that omits one must fail this case.
       : > "$T/out"
@@ -163,260 +257,56 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
         [ -f "$ROOT/skills/review-code/$relative" ] || fail "missing bundled general guidance: $relative"
         cp "$ROOT/skills/review-code/$relative" "$T/repo/skills/review-code/$relative"
       done
-      if [ "$MIGRATION_CASE" = general-skip ]; then
+      if [ "$MIGRATION_CASE" = general-replacement ]; then
         put "$D/skills/review-code/SKILL.md" EXISTING_SKILL
         put "$D/skills/review-code/style/general-preferences.md" EXISTING_GENERAL
         put "$P/shared.md" PERSONAL_SHARED
         put "$P/specialists/style.md" PERSONAL_STYLE
       fi
       run y || fail 'general guidance installation failed'
-      if [ "$MIGRATION_CASE" = general-fresh ]; then
-        for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principle/general-preferences.md; do
-          cmp -s "$ROOT/skills/review-code/$relative" "$D/skills/review-code/$relative" || fail "bundled general guidance not copied: $relative"
-        done
-      else
-        contains "$D/skills/review-code/SKILL.md" EXISTING_SKILL || fail 'existing skill changed'
-        contains "$D/skills/review-code/style/general-preferences.md" EXISTING_GENERAL || fail 'existing general guidance changed'
-        for relative in general-preferences.md test-cases/general-preferences.md principle/general-preferences.md; do
-          [ ! -e "$D/skills/review-code/$relative" ] || fail "general guidance added to skipped skill: $relative"
-        done
-        contains "$P/shared.md" PERSONAL_SHARED && contains "$P/specialists/style.md" PERSONAL_STYLE || fail 'personal guidance changed'
-        grep -Fq 'Skipped existing skill directory:' "$T/out" && grep -Fq 'INCOMPLETE:' "$T/out" || fail 'skipped review skill not reported incomplete'
+      for relative in general-preferences.md style/general-preferences.md test-cases/general-preferences.md principle/general-preferences.md; do
+        cmp -s "$ROOT/skills/review-code/$relative" "$D/skills/review-code/$relative" || fail "bundled general guidance not copied: $relative"
+      done
+      if [ "$MIGRATION_CASE" = general-replacement ]; then
+        cmp -s "$T/repo/skills/review-code/SKILL.md" "$D/skills/review-code/SKILL.md" || fail 'existing skill not replaced'
+        contains "$P/shared.md" PERSONAL_SHARED && contains "$P/specialists/style.md" PERSONAL_STYLE || fail 'external personal guidance changed'
       fi
-      ;;
-    agent-link-interrupt)
-      mkdir -p "$D/agents" "$T/bin"
-      put "$D/agents/unrelated.md" UNRELATED_AGENT
-      cat > "$T/bin/link" <<'STUB'
-#!/bin/sh
-/bin/link "$1" "$2" || exit 1
-printf '%s\n' "$1" > "$FAULT_MARKER"
-kill -KILL "$PPID"
-STUB
-      chmod +x "$T/bin/link"
-      result=0
-      (cd "$T/work"; printf 'y\n' | PATH="$T/bin:/usr/bin:/bin" FAULT_MARKER="$T/fault" HOME="$T/home" sh "$T/repo/install.sh") >"$T/out" 2>&1 || result=$?
-      [ -s "$T/fault" ] || fail 'link interruption did not trigger'
-      [ "$result" -ne 0 ] || fail 'interrupted installation succeeded'
-      staged=$(cat "$T/fault")
-      agent="$D/agents/orchestro.md"
-      [ -f "$staged" ] && [ -f "$agent" ] || fail 'interruption did not leave both links'
-      [ "$(find "$agent" -links +1 -print)" = "$agent" ] || fail 'published agent is not hardlinked'
-      cmp -s "$agent" "$T/repo/agents/orchestro.md" || fail 'interrupted agent differs'
-      run y && fail 'unsafe hardlink accepted on retry'
-      grep -Fq "$staged" "$T/out" || fail 'retry omitted exact staging path'
-      grep -qi 'preserve' "$T/out" || fail 'retry omitted preservation guidance'
-      cmp -s "$agent" "$T/repo/agents/orchestro.md" && [ -f "$staged" ] && contains "$D/agents/unrelated.md" UNRELATED_AGENT || fail 'retry changed files'
-      # Simulate informed removal of just the identified staging link.
-      rm "$staged"
-      rmdir "$(dirname "$staged")"
-      run y || fail 'retry after manual recovery failed'
-      cmp -s "$agent" "$T/repo/agents/orchestro.md" && contains "$D/agents/unrelated.md" UNRELATED_AGENT || fail 'recovery changed user data'
-      ;;
-    agent-copy-failure)
-      mkdir -p "$D/agents" "$T/bin"
-      put "$D/agents/orchestro.md" CUSTOM_AGENT
-      put "$D/agents/unrelated.md" UNRELATED_AGENT
-      cat > "$T/bin/cp" <<'STUB'
-#!/bin/sh
-hit=0
-for arg do
-  [ "$arg" = "$FAULT_SOURCE" ] && hit=1
-  last=$arg
-done
-if [ "$hit" = 1 ]; then
-  printf partial > "$last"
-  : > "$FAULT_MARKER"
-  exit 1
-fi
-exec /bin/cp "$@"
-STUB
-      chmod +x "$T/bin/cp"
-      result=0
-      (cd "$T/work"; printf 'y\n' | PATH="$T/bin:/usr/bin:/bin" FAULT_SOURCE="$T/repo/agents/search.md" FAULT_MARKER="$T/fault" HOME="$T/home" sh "$T/repo/install.sh") >"$T/out" 2>&1 || result=$?
-      [ -f "$T/fault" ] || fail 'agent copy fault did not trigger'
-      [ "$result" -ne 0 ] || fail 'agent copy fault succeeded'
-      [ ! -e "$D/agents/search.md" ] || fail 'partial agent published'
-      [ -z "$(find "$D/agents" -name '.install.*' -print)" ] || fail 'failed agent staging not cleaned'
-      contains "$D/agents/orchestro.md" CUSTOM_AGENT && contains "$D/agents/unrelated.md" UNRELATED_AGENT || fail 'preexisting agent changed'
-      run y || fail 'agent copy retry failed'
-      cmp -s "$T/repo/agents/search.md" "$D/agents/search.md" || fail 'retry did not install complete agent'
-      contains "$D/agents/orchestro.md" CUSTOM_AGENT && contains "$D/agents/unrelated.md" UNRELATED_AGENT || fail 'retry changed preexisting agent'
-      ;;
-    pending|pending-test-cases)
-      specialist=style; [ "$MIGRATION_CASE" != pending-test-cases ] || specialist=test-cases
-      put "$P/specialists/.migration-$specialist.pending" JOURNAL_SENTINEL
-      put "$P/shared.md" SHARED_SENTINEL
-      run y && fail 'pending journal accepted'
-      grep -qi unresolved "$T/out" || fail 'pending journal not reported unresolved'
-      contains "$P/specialists/.migration-$specialist.pending" JOURNAL_SENTINEL || fail 'pending journal changed'
-      contains "$P/shared.md" SHARED_SENTINEL || fail 'shared preference changed'
-      [ ! -e "$D/agents" ] || fail 'pending journal allowed installation'
       ;;
     custom)
       put "$D/skills/review-code-style/custom.txt" CUSTOM_LEGACY
-      put "$D/skills/review-code/custom.txt" CUSTOM_CURRENT
       put "$D/skills/review-code-style/SKILL.md" LEGACY_BUNDLED
+      put "$D/skills/review-code/custom.txt" CUSTOM_CURRENT
       put "$D/skills/review-code/SKILL.md" OLD_BUNDLED
       put "$D/skills/review-code/style/reference.md" OLD_REFERENCE
       run y || fail 'installation with custom files failed'
-      contains "$D/skills/review-code-style/custom.txt" CUSTOM_LEGACY || fail 'legacy custom file lost'
-      contains "$D/skills/review-code/custom.txt" CUSTOM_CURRENT || fail 'current custom file lost'
-      contains "$D/skills/review-code-style/SKILL.md" LEGACY_BUNDLED || fail 'unmatched legacy bundled file changed'
-      if cmp -s "$T/repo/skills/review-code/SKILL.md" "$D/skills/review-code/SKILL.md"; then
-        cmp -s "$T/repo/skills/review-code/style/reference.md" "$D/skills/review-code/style/reference.md" || fail 'updated skill has stale reference'
-      else
-        contains "$D/skills/review-code/SKILL.md" OLD_BUNDLED && contains "$D/skills/review-code/style/reference.md" OLD_REFERENCE || fail 'skipped skill bundled files changed'
-        grep -qi 'skip' "$T/out" && grep -Fq 'review-code' "$T/out" || fail 'skipped skill not reported'
-      fi
+      contains "$D/skills/review-code-style/custom.txt" CUSTOM_LEGACY && contains "$D/skills/review-code-style/SKILL.md" LEGACY_BUNDLED || fail 'unrelated legacy skill changed'
+      [ ! -e "$D/skills/review-code/custom.txt" ] || fail 'destination-only file survived'
+      diff -r "$T/repo/skills/review-code" "$D/skills/review-code" || fail 'review skill not exactly replaced'
       ;;
-    skill-copy-failure)
+    copy-failure)
       mkdir -p "$T/bin"
+      put "$D/agents/unrelated.md" UNRELATED_AGENT
       cat > "$T/bin/cp" <<'STUB'
 #!/bin/sh
-hit=0
 for arg do
-  [ "$arg" = "$FAULT_SOURCE" ] && hit=1
-  last=$arg
+  if [ "$arg" = "$FAULT_SOURCE" ]; then exit 1; fi
 done
-if [ "$hit" = 1 ]; then
-  mkdir -p "$last"
-  printf partial > "$last/partial"
-  : > "$FAULT_MARKER"
-  exit 1
-fi
 exec /bin/cp "$@"
 STUB
       chmod +x "$T/bin/cp"
-      result=0
-      (cd "$T/work"; printf 'y\n' | PATH="$T/bin:/usr/bin:/bin" FAULT_SOURCE="$T/repo/skills/review-code" FAULT_MARKER="$T/fault" HOME="$T/home" sh "$T/repo/install.sh") >"$T/out" 2>&1 || result=$?
-      [ -f "$T/fault" ] || fail 'skill copy fault did not trigger'
-      [ "$result" -ne 0 ] || fail 'skill copy fault succeeded'
-      [ ! -e "$D/skills/review-code" ] || fail 'partial skill published'
-      run y || fail 'skill copy retry failed'
-      cmp -s "$T/repo/skills/review-code/SKILL.md" "$D/skills/review-code/SKILL.md" || fail 'retry did not install complete skill'
-      for source in "$T/repo/skills/review-code"/*/personal-preference.md; do
-        relative=${source#"$T/repo/skills/review-code/"}
-        cmp -s "$source" "$D/skills/review-code/$relative" || fail "supporting file omitted: $relative"
-      done
-      [ ! -e "$D/skills/review-code/partial" ] || fail 'partial skill data survived'
+      (cd "$T/work"; printf 'y\n' | PATH="$T/bin:/usr/bin:/bin" FAULT_SOURCE="$T/repo/agents/search.md" HOME="$T/home" sh "$T/repo/install.sh") >"$T/out" 2>&1 && fail 'copy failure accepted'
+      cmp -s "$T/repo/agents/orchestro.md" "$D/agents/orchestro.md" || fail 'earlier agent not installed'
+      [ ! -e "$D/agents/search.contract.yaml" ] && contains "$D/agents/unrelated.md" UNRELATED_AGENT || fail 'failure did not stop or changed unrelated file'
+      run y || fail 'copy retry failed'
+      cmp -s "$T/repo/agents/search.md" "$D/agents/search.md" || fail 'retry did not install agent'
       ;;
     *) fail 'unknown migration case' ;;
   esac
   echo "PASS: migration $MIGRATION_CASE"
   exit 0
 fi
-# The old installer must not run without OS containment. On macOS the sandbox
-# allows only fixture writes and denies non-system reads outside the fixture.
-if [ "${BASELINE_SANDBOX:-0}" = 1 ]; then
-  cat > "$T/profile" <<PROFILE
-(version 1)
-(deny default)
-(allow process*)
-(allow sysctl-read)
-(allow file-read* (subpath "$T") (subpath "/usr") (subpath "/bin") (subpath "/System") (subpath "/private/etc") (literal "/dev/null") (literal "/dev/urandom"))
-(allow file-write* (subpath "$T") (literal "/dev/null"))
-PROFILE
-  (cd "$T/work"; printf 'n\n' | HOME="$T/home" sandbox-exec -f "$T/profile" /bin/sh "$T/repo/install.sh") >"$T/out" 2>&1 || :
-  grep -qi 'custom files' "$T/out" || fail 'decline must explain preservation of custom files before confirmation'
-  exit 0
-fi
 status=0
-for case_name in agent-link-interrupt agent-copy-failure pending pending-test-cases custom skill-copy-failure general-fresh general-skip; do
+for case_name in cancel-fresh cancel-eof cancel-no cancel-empty cancel-other confirmation-warning yes-variants direct-replacement fresh-confirmation direct-modes pending pending-test-cases custom copy-failure general-fresh general-replacement; do
   MIGRATION_CASE="$case_name" sh "$ROOT/tests/install-test.sh" || status=1
 done
-(
-run n || :
-grep -qi 'custom files' "$T/out" || fail 'warning must mention custom files'
-grep -qi 'personal preferences' "$T/out" || fail 'warning must mention personal preferences'
-grep -qi 'existing agent files.*skipped' "$T/out" || fail 'pre-confirmation agent preservation disclosure missing'
-grep -Fq 'space skill' "$T/out" || fail 'dynamic skill must be listed'
-[ ! -e "$T/home/.config" ] || fail 'decline changed home'
-(cd "$T/work"; HOME="$T/home" sh "$T/repo/install.sh" </dev/null) >"$T/out" 2>&1 || :
-[ ! -e "$T/home/.config" ] || fail 'EOF changed home'
-echo 'PASS: warning, listing, decline and EOF'
-D="$T/home/.config/opencode"
-mkdir -p "$D/agents" "$D/skills/space skill/nested" "$D/skills/unrelated" "$D/review-code/specialists"
-printf old > "$D/agents/orchestro.md"
-printf custom > "$D/skills/space skill/custom"
-printf custom > "$D/skills/space skill/personal-preference.md"
-printf nested-custom > "$D/skills/space skill/nested/personal-preference.md"
-printf shared-custom > "$D/review-code/shared.md"
-printf specialist-custom > "$D/review-code/specialists/style.md"
-printf old-bundled > "$D/skills/space skill/SKILL.md"
-printf keep > "$D/agents/unrelated.md"
-printf keep > "$D/skills/unrelated/keep"
-run y || fail 'confirmed installation failed'
-[ "$(cat "$D/agents/orchestro.md")" = old ] || fail 'existing agent customization lost'
-grep -Fq "Skipped existing agent file: $D/agents/orchestro.md" "$T/out" || fail 'skipped agent not reported'
-for a in search plan review build; do cmp "$T/repo/agents/$a.md" "$D/agents/$a.md" || fail "agent $a differs"; done
-[ "$(cat "$D/agents/search.contract.yaml")" = "$(cat "$T/repo/agents/search.contract.yaml")" ] || fail 'Search contract differs'
-grep -Fq "search.contract.yaml" "$T/out" || fail 'Search contract not reported'
-[ "$(cat "$D/agents/review.contract.yaml")" = "$(cat "$T/repo/agents/review.contract.yaml")" ] || fail 'Review contract differs'
-grep -Fq "review.contract.yaml" "$T/out" || fail 'Review contract not reported'
-[ "$(cat "$D/agents/build.contract.yaml")" = "$(cat "$T/repo/agents/build.contract.yaml")" ] || fail 'Build contract differs'
-grep -Fq "build.contract.yaml" "$T/out" || fail 'Build contract not reported'
-[ "$(cat "$D/agents/plan.contract.yaml")" = "$(cat "$T/repo/agents/plan.contract.yaml")" ] || fail 'Plan contract differs'
-grep -Fq "plan.contract.yaml" "$T/out" || fail 'Plan contract not reported'
-[ "$(cat "$D/skills/space skill/personal-preference.md")" = custom ] || fail 'custom preference lost'
-[ "$(cat "$D/skills/space skill/nested/personal-preference.md")" = nested-custom ] || fail 'nested custom preference lost'
-[ "$(cat "$D/review-code/shared.md")" = shared-custom ] && [ "$(cat "$D/review-code/specialists/style.md")" = specialist-custom ] || fail 'external preferences changed'
-cmp "$T/repo/skills/fresh/nested/personal-preference.md" "$D/skills/fresh/nested/personal-preference.md" || fail 'nested source file not copied'
-[ "$(cat "$D/skills/space skill/custom")" = custom ] || fail 'custom file lost'
-if ! cmp -s "$T/repo/skills/space skill/SKILL.md" "$D/skills/space skill/SKILL.md"; then
-  [ "$(cat "$D/skills/space skill/SKILL.md")" = old-bundled ] || fail 'skipped bundled skill changed'
-  grep -qi skip "$T/out" && grep -Fq 'space skill' "$T/out" || fail 'skipped custom skill not reported'
-fi
-[ "$(cat "$D/agents/unrelated.md")" = keep ] && [ "$(cat "$D/skills/unrelated/keep")" = keep ] || fail 'unrelated files changed'
-echo 'PASS: installation and custom file preservation'
-printf custom-contract > "$D/agents/search.contract.yaml"
-run y || fail 'installation with existing Search contract failed'
-[ "$(cat "$D/agents/search.contract.yaml")" = custom-contract ] || fail 'existing Search contract changed'
-grep -Fq "Skipped existing Search contract: $D/agents/search.contract.yaml" "$T/out" || fail 'existing Search contract not reported'
-printf custom-review-contract > "$D/agents/review.contract.yaml"
-run y || fail 'installation with existing Review contract failed'
-[ "$(cat "$D/agents/review.contract.yaml")" = custom-review-contract ] || fail 'existing Review contract changed'
-grep -Fq "Skipped existing Review contract: $D/agents/review.contract.yaml" "$T/out" || fail 'existing Review contract not reported'
-printf custom-build-contract > "$D/agents/build.contract.yaml"
-run y || fail 'installation with existing Build contract failed'
-[ "$(cat "$D/agents/build.contract.yaml")" = custom-build-contract ] || fail 'existing Build contract changed'
-grep -Fq "Skipped existing Build contract: $D/agents/build.contract.yaml" "$T/out" || fail 'existing Build contract not reported'
-printf custom-plan-contract > "$D/agents/plan.contract.yaml"
-run y || fail 'installation with existing Plan contract failed'
-[ "$(cat "$D/agents/plan.contract.yaml")" = custom-plan-contract ] || fail 'existing Plan contract changed'
-grep -Fq "Skipped existing Plan contract: $D/agents/plan.contract.yaml" "$T/out" || fail 'existing Plan contract not reported'
-rm "$D/agents/search.md"; ln -s "$T/outside" "$D/agents/search.md"
-run y && fail 'symlink accepted'
-[ -L "$D/agents/search.md" ] || fail 'symlink mutated'
-rm "$D/agents/search.md"; printf hard > "$T/hard"; ln "$T/hard" "$D/agents/search.md"
-run y && fail 'hard link accepted'
-[ "$(cat "$T/hard")" = hard ] || fail 'hard link changed'
-rm "$D/agents/search.md"
-ln -s "$T/outside" "$D/skills/space skill/link"
-run y && fail 'nested destination symlink accepted'
-rm "$D/skills/space skill/link"
-ln -s "$T/outside" "$T/repo/skills/space skill/link"
-run y && fail 'source symlink accepted'
-rm "$T/repo/skills/space skill/link"
-mkfifo "$D/skills/space skill/fifo"
-run y && fail 'nested destination special file accepted'
-[ -p "$D/skills/space skill/fifo" ] || fail 'special file mutated'
-rm "$D/skills/space skill/fifo"
-echo 'PASS: unsafe symlinks and hard links rejected'
-mkdir -p "$T/repo/.config/opencode"
-(cd "$T/work"; printf 'y\n' | HOME="$T/repo" sh "$T/repo/install.sh") >"$T/out" 2>&1 && fail 'overlap accepted'
-[ ! -e "$T/repo/.config/opencode/agents" ] || fail 'overlap mutated destination'
-echo 'PASS: overlap rejected before mutation'
-mkdir -p "$T/bin" "$T/partial"
-cat > "$T/bin/cp" <<'STUB'
-#!/bin/sh
-case "$*" in *search.md*) exit 1;; esac
-exec /bin/cp "$@"
-STUB
-chmod +x "$T/bin/cp"
-(cd "$T/work"; printf 'y\n' | PATH="$T/bin:/usr/bin:/bin" HOME="$T/partial" sh "$T/repo/install.sh") >"$T/out" 2>&1 && fail 'copy failure accepted'
-grep -qi completed "$T/out" && grep -qi failed "$T/out" && grep -qi unattempted "$T/out" || fail 'partial failure report missing categories'
-[ -f "$T/partial/.config/opencode/agents/orchestro.md" ] && [ ! -e "$T/partial/.config/opencode/agents/plan.md" ] || fail 'partial failure did not stop'
-echo 'PASS: partial failure stops and reports status'
-) || status=1
 exit "$status"

@@ -38,12 +38,14 @@ consent rules and does not describe safeguards implemented by the script.
    home directory (normally `%USERPROFILE%`, or `$HOME` in PowerShell); on
    macOS/Linux it means `$HOME`. Use native path APIs or shell quoting for
    spaces. The global directory is `~/.config/opencode`.
-2. This guide targets native **OpenCode V2**, with Superpowers requiring V2
-   **2.0.4 or later** and Superpowers **6.4.1 or later**. V1 uses different
+2. This guide targets native **OpenCode V2** configuration. V1 uses different
    agent and plugin configuration shapes; do not blindly apply this V2 template
-   to V1. If the version is absent, unsupported, or cannot be established,
-   report it and stop setup rather than silently upgrading or migrating.
-   Consult the [migration guide](https://opencode.ai/docs/migrate-v1/).
+   to V1. Establish the installed OpenCode version and report it. If the version
+   or configuration format cannot be established, stop before making changes;
+   do not silently upgrade OpenCode or migrate a V1 configuration. Consult the
+   [migration guide](https://opencode.ai/docs/migrate-v1/) when a V1 migration
+   is separately authorized. Superpowers is optional and has no version
+   prerequisite for this native workflow.
 3. Inspect existing global `opencode.json` and `opencode.jsonc`, other
    applicable project, system and managed configuration, and existing global
    agents, skills, and plugins. OpenCode merges configuration from multiple locations;
@@ -56,19 +58,13 @@ consent rules and does not describe safeguards implemented by the script.
 4. Check available models with `opencode models` or the interactive `/models`.
    A listing alone does not prove invocation works. Report any uncertainty
    about model availability; do not silently change the user's model settings.
-5. Check Superpowers with `opencode plugin list`, applicable plugin
-   configuration and discovery locations, and the native skill tool's list.
-   Distinguish configured, installed, and actually loaded; report unknowns.
-   Check for newer OpenCode and Superpowers releases using their official
-   release information and, where supported, `opencode plugin check`. Show
-   current and available versions and recommendations without updating.
-   `plugin check` skips local plugins and exact revisions; compare those
-   manually with upstream releases where possible and report if uncheckable.
-   Git-backed dependencies may be pinned by a lockfile or cache, so a restart
-   alone may not fetch a newer commit. Do not clear caches or update without
-   explicit permission. Note that OpenCode's own configured update policies
-   can automatically update plugins or the application; do not alter them
-   silently, and disclose if automatic updates cannot be ruled out.
+5. Inspect applicable plugin configuration and discovery locations, and the
+   native skill tool's list. Distinguish configured, installed, and actually
+   loaded; report unknowns. No Superpowers installation, version check, release
+   lookup, or update is required for this native workflow. Do not remove a
+   plugin registration, clear caches, or update OpenCode or plugins unless the
+   requested change and applicable consent explicitly authorize it. Disclose if
+   configured automatic updates cannot be ruled out.
 
 ## 2. Copy agent definitions
 
@@ -87,10 +83,16 @@ the guided route.
 `orchestro` is the primary entry point and required default agent. It is
 read-only and can route bounded requests directly to `search`, `plan`,
 `review`, or `build` without requiring brainstorming for a bounded command.
-For applicable creative work it can use Superpowers brainstorming when
-available; otherwise it asks the user directly for clarification when needed.
-Skill discovery and availability must be verified in the target installation,
-not assumed.
+For creative or underspecified work it uses native clarification of goals,
+constraints, acceptance criteria, and design discussion when needed. Independent
+tasks may be parallelized only with disjoint whole-path ownership, including
+generated outputs and shared artifacts; dependencies and conflicts are
+serialized. Native orchestration does not depend on Superpowers and is not
+equivalent to every one of its skills. Removing an existing Superpowers plugin
+registration may make a cached installation and its skills unavailable; this
+change does not delete cached files. Retain evidence-based debugging and
+appropriate test-first practices without claiming the native workflow reproduces
+every external skill.
 
 For coordinated work, Orchestro invokes Forge. Its authoritative workflow is
 `skills/forge/ForgeReviewPolicy.tla`, interpreted and applied by the agent.
@@ -240,29 +242,25 @@ configuration change, preserving the original. Existing equal values need no
 change. Apply the same consent rule to any other differing existing key
 needed for this setup; never print secrets in a prompt or report.
 
-## 5. Superpowers
+## 5. Native orchestration and plugin configuration
 
-If Superpowers is already installed, preserve its configuration and version;
-do not install a duplicate. If absent, ask the user whether to install it.
-If declined, skip installation and report the dependency as missing. If
-accepted, follow the [official instructions](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md)
-for V2: merge this entry into the existing `plugins` array, preserving all
-other entries, or create the array if absent:
+No Superpowers installation, version, release lookup, or skill is required for
+setup. If the specifically authorized migration removes the Superpowers plugin
+registration, an existing cached Superpowers installation and its skills may
+become unavailable; cached files are not deleted. The Orchestro agent provides
+native clarification and coordinates independent work
+by explicit disjoint whole-path ownership; shared mutable artifacts and dependent
+work are serialized. Preserve Forge, grilling, independent review, applicable
+approval gates, and existing agent authorization boundaries. This native workflow
+is not a claim of equivalence to every Superpowers capability. Plugin removal
+does not delete cached files or establish that those skills remain discoverable.
+Continue using evidence-based debugging, root-cause analysis, appropriate
+test-first work, regression tests, and verification before completion claims.
 
-```json
-"superpowers@git+https://github.com/obra/superpowers.git"
-```
-
-Use the same lossless merge and conflict-consent safeguards as above. Do not
-replace a differing existing `plugins` value without explicit consent; if it
-cannot be safely preserved, stop. Do not remove old plugin files or symlinks
-automatically. On Windows, if the Git-backed install fails, explain the
-[documented npm fallback](https://github.com/obra/superpowers/blob/main/docs/README.opencode.md)
-and ask separately before installing with npm or changing the entry. For V2,
-the fallback config entry must be the **absolute local package directory**
-containing `index.js`, not `~` or a JavaScript file path. Preserve existing
-plugins and obtain consent for any conflicting change. Restart/reload only
-with the user's consent, since it can affect active sessions.
+The global configuration may contain unrelated plugins. Preserve all unrelated
+plugin entries, comments, and configuration; only remove a specifically approved
+Superpowers registration when that is the requested change. Never assume a
+configured plugin is loaded or that a cache is deleted.
 
 ## 6. Verify and report
 
@@ -272,8 +270,7 @@ check `opencode debug config` without dumping its output; report only the
 required non-secret fields and source/precedence conflicts. Check `opencode
 debug agents`, all five discovered agents (`orchestro`, `search`, `plan`,
 `review`, and `build`), default `orchestro`, depth 2, and that `plan` and
-`build` remain enabled. Check Superpowers with `opencode plugin list` and the
-skill tool; if authorized and feasible, test actual invocation. Confirm the
+`build` remain enabled. Check native Forge, grilling, and relevant skill availability; if authorized and feasible, test actual invocation. Confirm the
 native skill tool lists every copied skill by its ID (not its display name),
 including at least one skill that has supporting files, and verify that its
 relative links resolve after installation. If authorized and feasible, check
@@ -284,15 +281,17 @@ and do not print raw configuration or logs.
 The diagnostic commands in this guide are suggestions for the target
 installation, not claims that they were run or are supported there. Check
 availability and non-mutating behavior before use and report unsupported or
-unverified diagnostics. Check whether Forge and brainstorming are discoverable
-and whether dispatch carries the explicit context; report untested behavior,
-not assumed runtime success.
+unverified diagnostics. Check whether Forge and grilling are discoverable and whether dispatch carries
+the explicit context, including disjoint ownership for concurrent tasks; report
+untested behavior, not assumed runtime success.
 
 Report each check and its actual result, copied/skipped files, approved
-conflicts, recommendations for newer versions, missing dependencies,
-overrides, failures, and anything unsupported or untested. A configured plugin
-is not proof it loaded; model listing is not proof of access. Do not claim
-universal compatibility or successful verification where not tested.
+conflicts, the established OpenCode version and any update recommendations
+actually assessed, missing dependencies, overrides, failures, and anything
+unsupported or untested. No Superpowers release recommendation is implied when
+no release check was performed. A configured plugin is not proof it loaded;
+model listing is not proof of access. Do not claim universal compatibility or
+successful verification where not tested.
 
 References: [configuration](https://opencode.ai/docs/config/),
 [agents](https://opencode.ai/docs/agents), [models](https://opencode.ai/docs/models),

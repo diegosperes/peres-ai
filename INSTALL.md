@@ -1,8 +1,9 @@
 # Set up the agents in OpenCode
 
-These instructions are for an AI assistant performing setup with the user's
-permission, on Windows, macOS, or Linux. Work from this repository, not from an
-assumed checkout location. Explain proposed changes and outcomes to the user.
+These instructions are for an AI assistant performing setup or upgrades with
+the user's permission, on Windows, macOS, or Linux. Work from the checkout
+being installed, not from an assumed location. Explain proposed changes and
+outcomes to the user.
 Do not install anything, update software, overwrite an agent or skill, or change a
 conflicting configuration value without the specific consent described below.
 
@@ -11,6 +12,10 @@ conflicting configuration value without the specific consent described below.
 The numbered steps are a **guided, manual** installation; the assistant must
 perform the steps and obtain the specified consent. Alternatively, on a
 supported POSIX shell, the user can run `sh install.sh` from this repository.
+The script copies `agents/*.md` and the four legacy contracts listed below to
+`$HOME/.config/opencode/agents`, and discovers skills from the checkout at run
+time, copying them to `$HOME/.config/opencode/skills`.
+
 **Warning: `sh install.sh` overwrites matching bundled agent and
 contract files and deletes and replaces each matching bundled skill directory
 in its entirety. Custom files, personal preferences, and other destination-only
@@ -21,15 +26,15 @@ Before making changes, the script warns and asks for confirmation. Enter `y` or
 `yes` (case-insensitive) to proceed. No, an empty or unrecognized answer, or EOF
 cancels without filesystem writes, including directory creation.
 
-The script does **not**
-merge OpenCode configuration, install Superpowers, reload OpenCode, or perform
-the guided verification. Those remain separate manual steps with their applicable consent.
-
-Unrelated agent files, unrelated skill directories, and external review-code
-preferences are left untouched. The script does not check paths or symlinks,
-block on migration journals, stage changes, or roll back; errors can leave
-partial results. The guided manual route below has different preservation and
-consent rules and does not describe safeguards implemented by the script.
+The script does **not** change OpenCode configuration, install Superpowers, reload
+OpenCode, or perform the guided verification. Any of those actions is separate
+and subject to its own consent. On upgrade, destination-only agent files,
+including old agent definitions from prior installs, are not removed. They may
+still be discoverable. Unrelated skill directories and external `review-code`
+preferences are also left untouched. The script does not check paths or
+symlinks, block on migration journals, stage changes, or roll back; errors can
+leave partial results. The guided manual route below has different preservation
+and consent rules.
 
 ## 1. Inspect before changing anything
 
@@ -37,7 +42,8 @@ consent rules and does not describe safeguards implemented by the script.
    version (`opencode --version`). On Windows, `~` below means the user's
    home directory (normally `%USERPROFILE%`, or `$HOME` in PowerShell); on
    macOS/Linux it means `$HOME`. Use native path APIs or shell quoting for
-   spaces. The global directory is `~/.config/opencode`.
+   spaces. The installer targets `~/.config/opencode`; confirm the target
+   OpenCode instance reads that location.
 2. This guide targets native **OpenCode V2** configuration. V1 uses different
    agent and plugin configuration shapes; do not blindly apply this V2 template
    to V1. Establish the installed OpenCode version and report it. If the version
@@ -68,65 +74,59 @@ consent rules and does not describe safeguards implemented by the script.
 
 ## 2. Copy agent definitions
 
-Create `~/.config/opencode/agents` if absent. Copy, don't move or link, these
-five files from this repository's `agents/` to that directory:
+Create `~/.config/opencode/agents` if absent. Copy, don't move or link, the five
+current Markdown definitions from this repository's `agents/` directory:
 
-`orchestro.md`, `search.md`, `plan.md`, `review.md`, and `build.md`.
+| File | Declared mode and role | Configured model |
+| --- | --- | --- |
+| `orchestro.md` | Primary; read-only coordinator and user-facing point of contact | `openai/gpt-6.1-terra#high` |
+| `product-manager.md` | Subagent; senior product manager | `openai/gpt-6.1-terra#high` |
+| `software-architect.md` | Subagent; senior software architect | `openai/gpt-6.3-astra#medium` |
+| `software-engineer.md` | Subagent; senior software engineer | `openai/gpt-6.2-sol#high` |
+| `sdet-quality-assurance.md` | Subagent; senior SDET quality assurance professional | `openai/gpt-6-luna#high` |
 
-The Search, Review, Build, and Plan behavioral contracts,
-`search.contract.yaml`, `review.contract.yaml`, `build.contract.yaml`, and
-`plan.contract.yaml`, are copied alongside their agent files as separate
-maintained artifacts. Preserve them separately from the agent files. The shell
-installer overwrites matching contracts; the manual rules below apply only to
-the guided route.
+Orchestro is the intended default agent. Its front matter denies by default
+and allows reading, globbing, grepping, external-directory access, questions,
+and skills. Reads matching `*.env` or `*.env.*` ask for permission, with an
+allow rule for `*.env.example`. Its only named subagent allowances are
+`software-architect` and `software-engineer`. All four professional subagents
+declare wildcard tool permissions; that is not user authorization to change or
+publish anything. These settings describe the source files, not proof of
+effective permissions, model access, or dispatch in a target installation.
 
-`orchestro` is the primary entry point and required default agent. It is
-read-only and can route bounded requests directly to `search`, `plan`,
-`review`, or `build` without requiring brainstorming for a bounded command.
-For creative or underspecified work it uses native clarification of goals,
-constraints, acceptance criteria, and design discussion when needed. Independent
-tasks may be parallelized only with disjoint whole-path ownership, including
-generated outputs and shared artifacts; dependencies and conflicts are
-serialized. Native orchestration does not depend on Superpowers and is not
-equivalent to every one of its skills. Removing an existing Superpowers plugin
-registration may make a cached installation and its skills unavailable; this
-change does not delete cached files. Retain evidence-based debugging and
-appropriate test-first practices without claiming the native workflow reproduces
-every external skill.
+Also copy `search.contract.yaml`, `plan.contract.yaml`, `review.contract.yaml`,
+and `build.contract.yaml` alongside the definitions. The installer still copies
+these separate legacy contracts. They do not install agents by those names or
+define the current Forge roles. Do not copy old definitions from elsewhere to
+fill these names or remove destination-only definitions as part of setup.
 
-For coordinated work, Orchestro invokes Forge. Its authoritative workflow is
-`skills/forge/ForgeReviewPolicy.tla`, interpreted and applied by the agent.
-Before that workflow the invoking agent runs the bundled `grilling` skill to
-define and obtain explicit user confirmation of activity scope. Missing or
-incomplete grilling blocks the workflow; only the invoking agent talks to the
-user, not workers. Higher-priority instructions and Orchestro's worker authority
-govern the upstream skill. This gate does not apply to bounded work outside Forge.
-Forge preserves independent review, applicable approval of the exact plan
-version (including deliverable-only work), and user authorization and plan
-authority for publication. Material changes require appropriate review and
-renewed approval. Outside Forge, explicitly authorized bounded actions such as a
-git push or PR comment can be delegated without a plan; credentials and
-capability must not be assumed. Search remains evidence-only, Plan tool-free,
-Review read-only, and Build works within supplied authorization and ownership.
-
-Always preserve customized agent files; never overwrite them, even with consent.
-If a same-name destination cannot safely be distinguished from a customization,
-skip it and report the installation as incomplete. For each existing file
-established to be non-custom and maintained, obtain specific consent before
-overwriting, even if it appears identical. If consent is denied or unavailable,
-leave it untouched and report the installation as incomplete. Preserve all
-other files. Never modify the source definitions.
+Always preserve customized agent and contract files; never overwrite them, even
+with consent. If a same-name destination cannot safely be distinguished from a
+customization, skip it and report the installation as incomplete. For each
+existing file established to be non-custom and maintained, obtain specific
+consent before overwriting, even if it appears identical. If consent is denied
+or unavailable, leave it untouched and report the installation as incomplete.
+Preserve all other files. Never modify the source definitions.
 
 ## 3. Copy the skills
 
 Create `~/.config/opencode/skills` if absent.
 
-A skill is a directory under this repository's `skills/` that contains a
-`SKILL.md`. Discover every skill at install time by listing the subdirectories
-of `skills/` and treating each directory that contains a `SKILL.md` as a skill.
-Do not rely on a hardcoded list in this guide: adding or removing a skill must
-not require editing this file. Report any entry under `skills/` that is not a
-skill directory rather than copying it blindly.
+A skill is an immediate subdirectory under this repository's `skills/` with a
+`SKILL.md` file. Discover skills from the source checkout at install time; the
+script scans `skills/*` and skips entries without a `SKILL.md` file. For the
+manual route, report non-skill entries instead of copying them blindly.
+
+For orientation, the current working tree has the directories
+`conventional-commits`, `effective-uber`, `forge`, `grilling`, `review-code`,
+`write-architecture`, `write-execution-plan`, and `write-interfaces`.
+`write-architecture`, for creating or materially updating `docs/architecture.md`
+in a target project, is untracked in this working tree and is copied only when
+present in the checkout being installed. `write-interfaces` returns a read-only
+interface-change specification, and `write-execution-plan` turns tasks in an
+existing plan into individual execution-plan files. Directory and front-matter
+names can differ (for example, `forge` and `Forge`); verify what the target
+runtime exposes rather than treating this inventory as an install manifest.
 
 For each discovered skill:
 
@@ -161,44 +161,50 @@ locations for old `review-code-principles`, `review-code-design-partners`,
 assume a missing entry at one location is absent everywhere. An inaccessible or
 ambiguous location is not proof of absence.
 
+The current skill still asks for three independent `review` agents and refers
+to the Review contract, but this checkout provides no `review` agent
+definition. The contract alone does not make that worker available, and the
+role-based definitions are not drop-in replacements. If required workers or
+parallel dispatch are unavailable, the skill calls for reporting the review
+incomplete. Copying or discovering the skill does not resolve this gap.
+
 Optional external personal files, including those under
-`~/.config/opencode/review-code/`, must be preserved but are not read as
-review guidance. Bundled `review-code/general-preferences.md` and each
-specialist's matching `general-preferences.md` provide contextual general
-guidance. Resolution is mandatory central guidance > evidenced project
-conventions > matching specialist general guidance > shared general guidance.
-Merge nonconflicting applicable rules, keeping their sources labeled. Report relevant
-conflicting sources and the effective decision. Unreadable sources
-and rules whose meaning or applicability is ambiguous are reported as
-limitations; ignore unresolved rules and apply resolvable guidance normally.
+`~/.config/opencode/review-code/`, must be preserved. The bundled skill does
+not instruct workers to read those files. It points to
+`skills/review-code/general-preferences.md` and each specialist's matching
+`general-preferences.md`. If checking effective guidance, keep sources labeled,
+report relevant conflicts and their resolution, and flag unreadable or
+ambiguous guidance as a limitation.
 
 The shell installer replaces the entire existing `review-code` skill directory,
 including its bundled general files and any custom files within it. Use the
 guided per-file consent and customization safeguards above for a manual update.
 
-An existing `review-code/specialists/.migration-<specialist>.pending` from an
-earlier unshipped version is unresolved. For the guided route, preserve the
-journal, destination and remaining sources; do not inspect or change the journal.
-Stop and seek authorized manual reconciliation before proceeding. The shell
-installer does not check for or block on journals. Effective reads and live discovery are
-not established merely by copying; report them as unverified if not checked.
+An existing
+`~/.config/opencode/review-code/specialists/.migration-<specialist>.pending`
+from an earlier unshipped version is unresolved. For the guided route, preserve
+the journal, destination and remaining sources; do not inspect or change the
+journal. Stop and seek authorized manual reconciliation before proceeding. The
+shell installer does not check for or block on journals. Effective reads and
+live discovery are not established merely by copying; report them as
+unverified if not checked.
 
 After copying, confirm that each installed skill directory contains its
-`SKILL.md` and that every relative link in that file resolves inside the
-installed skill directory. Check supporting-file links too. Report each skill
-discovered, the files copied, and any overwrite or deletion that was
-approved, skipped, or left incomplete.
+`SKILL.md` and that its relative links and supporting-file links resolve at
+the expected locations, including Forge's link to the sibling `grilling`
+directory. Report each skill discovered, the files copied, and any overwrite
+or deletion that was approved, skipped, or left incomplete.
 
-The bundled `grilling` skill is unmodified upstream content from
+The bundled `grilling` skill is adapted from
 [`skills/productivity/grilling/SKILL.md`](https://github.com/mattpocock/skills/blob/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf/skills/productivity/grilling/SKILL.md)
-at commit `dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf`. Its MIT notice is
-included in `skills/grilling/LICENSE`. Bundling does not establish runtime
-discovery or successful invocation; verify those in the target installation.
+at commit `dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf`, with a local rule for
+routing operational blockers. Its MIT notice is included in
+`skills/grilling/LICENSE`.
 
 ## 4. Merge the configuration
 
-Read the repository's `opencode.template.json` as the authoritative source.
-Its required V2 settings are:
+Read the repository's `opencode.template.json` for the setup's intended
+settings, then check support and precedence in the target OpenCode V2 version:
 
 ```json
 {
@@ -217,15 +223,12 @@ or other config layers make the intended target or behavior ambiguous, inspect
 the documented precedence and stop if safe preservation cannot be established.
 Do not migrate unrelated V1 settings.
 
-Inspect every applicable configuration layer for `agents.plan.disabled` and
-`agents.build.disabled`. `plan` and `build` are required Forge pipeline members and
-must not be disabled: disabling either breaks the coordinated pipeline. If either value
-disables the agent, report the exact key path and conflicting value with
-sensitive context redacted, and obtain explicit consent to remove the entry
-or set it to a value that does not disable the agent. If consent is refused or
-unavailable, stop that configuration change, leave the value intact, and
-report installation incomplete because the pipeline would be broken. Do not
-silently remove other agent entries.
+Check applicable configuration layers for overrides affecting `orchestro`
+and the four professional roles, including disabled definitions, different
+models, or permission changes. Report conflicting settings with sensitive
+context redacted. Do not silently change or remove agent entries, including
+legacy entries. If a conflict blocks the requested setup and consent to fix
+it is refused or unavailable, leave it intact and report the limitation.
 
 Preserve unrelated keys, values, embedded credentials, substitutions, plugin
 entries, comments and trailing commas. Use a format-aware, lossless JSON/JSONC
@@ -244,18 +247,53 @@ needed for this setup; never print secrets in a prompt or report.
 
 ## 5. Native orchestration and plugin configuration
 
-No Superpowers installation, version, release lookup, or skill is required for
-setup. If the specifically authorized migration removes the Superpowers plugin
+Invoke Forge explicitly with `forge` or `forge <prompt>`. An incidental mention
+or a general request for coordinated work does not trigger it.
+[`skills/forge/SKILL.md`](skills/forge/SKILL.md) directs the invoking agent to
+interpret [`ForgeReviewPolicy.tla`](skills/forge/ForgeReviewPolicy.tla) as the
+authoritative workflow. The model does not execute or enforce itself.
+`ForgeReviewPolicy.cfg` is a model-checking example, not a runtime prerequisite.
+The old `dispatch-requirements.md` is copied with the skill directory but is
+not referenced by the current skill and describes the former worker roles.
+
+- **Intent:** Use `grilling` through the invoking agent to clarify the goal,
+  rationale, constraints, and success criteria. Summarize the interview and any
+  open issues for that agent to decide next steps. Only that agent contacts the
+  user when needed. Normal interview questions still call for user input, and
+  Forge cannot move past intent until the user explicitly confirms shared
+  understanding and any other applicable gate is met. Do not infer consent or
+  ask for a second confirmation when the requirements are already satisfied.
+  This is not a prerequisite for independently authorized work outside Forge.
+- **Findings and planning:** A `software-architect` prepares findings; a
+  separate architect dispatch reviews them before planning advances. A
+  `software-architect` prepares the plan and its actionable execution plans for
+  separate architect review. Give workers the actual context, relevant
+  artifacts and versions, scope, and checks; skill and conversation context
+  are not inherited.
+- **Implementation and integration review:** `software-engineer` workers carry
+  out reviewed tasks once their dependencies are satisfied. Concurrent work
+  requires distinct workers and disjoint whole-path ownership, including
+  generated outputs and non-file artifacts by locator. Serialize work with
+  shared outputs or dependencies. Integration review is by a separate
+  engineer who did not implement the work; approval completes the workflow.
+  Return material issues to the responsible authors for meaningful corrections
+  before fresh independent review. Neither product management nor SDET is a
+  worker role in this model.
+
+If the policy or a required skill, worker, or correction is unavailable,
+stop affected work and report the blocker. Route operational blockers and
+escalation decisions to the invoking agent, not directly to the user. If that
+agent is already running the skill itself, it makes the decision directly
+without self-dispatch. A workflow review is not user authorization to publish
+or act outside scope. Continue using evidence-based debugging, root-cause
+analysis, appropriate test-first work, regression tests, and verification
+before completion claims.
+
+No Superpowers installation, version check, release lookup, or update is required
+for this native setup. It is not equivalent to every Superpowers capability.
+If a specifically authorized migration removes the Superpowers plugin
 registration, an existing cached Superpowers installation and its skills may
-become unavailable; cached files are not deleted. The Orchestro agent provides
-native clarification and coordinates independent work
-by explicit disjoint whole-path ownership; shared mutable artifacts and dependent
-work are serialized. Preserve Forge, grilling, independent review, applicable
-approval gates, and existing agent authorization boundaries. This native workflow
-is not a claim of equivalence to every Superpowers capability. Plugin removal
-does not delete cached files or establish that those skills remain discoverable.
-Continue using evidence-based debugging, root-cause analysis, appropriate
-test-first work, regression tests, and verification before completion claims.
+become unavailable; cached files are not deleted.
 
 The global configuration may contain unrelated plugins. Preserve all unrelated
 plugin entries, comments, and configuration; only remove a specifically approved
@@ -264,26 +302,41 @@ configured plugin is loaded or that a cache is deleted.
 
 ## 6. Verify and report
 
-After changes and an approved reload/restart as needed, inspect the effective
-configuration in the intended project, not just the edited file. Privately
-check `opencode debug config` without dumping its output; report only the
-required non-secret fields and source/precedence conflicts. Check `opencode
-debug agents`, all five discovered agents (`orchestro`, `search`, `plan`,
-`review`, and `build`), default `orchestro`, depth 2, and that `plan` and
-`build` remain enabled. Check native Forge, grilling, and relevant skill availability; if authorized and feasible, test actual invocation. Confirm the
-native skill tool lists every copied skill by its ID (not its display name),
-including at least one skill that has supporting files, and verify that its
-relative links resolve after installation. If authorized and feasible, check
-effective preference reads and live discovery, including whether old entries
-remain discoverable; otherwise report both as unverified. Preserve credentials
-and do not print raw configuration or logs.
+1. **File checks:** Compare the installed files with the intended source,
+   accounting for preserved customizations. Check skill support files and
+   relative links. For repository verification without touching the real
+   OpenCode installation, `sh tests/install-test.sh` uses a temporary home
+   and largely synthetic fixtures (one case uses macOS-style `stat`). It
+   checks file-copy and replacement behavior, not the live role inventory
+   or runtime.
+2. **Discovery checks:** If needed, use the target version's supported reload
+   command (such as `/reload`) with consent; the installer does not do it.
+   Check the effective configuration for the intended project, not just the
+   edited file. If supported and non-mutating, inspect `opencode debug config`
+   privately and run `opencode debug agents`. Look for `orchestro`,
+   `product-manager`, `software-architect`, `software-engineer`, and
+   `sdet-quality-assurance`, the default `orchestro`, and depth 2 where
+   supported. Check models and permissions against the intended definitions.
+   Use the native skill tool to check which copied skills are actually
+   discoverable, including Forge and grilling; record the names it exposes.
+   Note any legacy agents or skills still discoverable. Report only non-secret
+   settings and redacted conflicts, not raw debug output.
+3. **Optional runtime smoke checks:** Only with authorization and in a safe
+   test project, try a bounded, read-only dispatch, such as asking `orchestro`
+   to have `software-architect` summarize a test `README.md` without changing
+   files. Check whether the requested agent and model were actually used and
+   the relevant task context arrived. Test other roles or skills separately
+   if needed. Testing Forge's intent gate with `forge <bounded test prompt>`
+   is not a test of independent review, ownership, or integration dispatch.
+   Do not authorize file changes or publication via a discovery smoke check.
 
-The diagnostic commands in this guide are suggestions for the target
-installation, not claims that they were run or are supported there. Check
-availability and non-mutating behavior before use and report unsupported or
-unverified diagnostics. Check whether Forge and grilling are discoverable and whether dispatch carries
-the explicit context, including disjoint ownership for concurrent tasks; report
-untested behavior, not assumed runtime success.
+File copying, listings, and configuration checks do not establish successful
+model invocation, skill loading, effective preference reads, or a working
+Forge dispatch. `tests/forge-workflow-test.sh` still asserts parts of the
+former workflow and is not evidence that the new workflow works in OpenCode.
+Report unsupported or untested behavior, including the `review-code` worker
+gap, rather than assuming that a retained legacy file or a new professional
+role resolves it.
 
 Report each check and its actual result, copied/skipped files, approved
 conflicts, the established OpenCode version and any update recommendations
@@ -295,7 +348,7 @@ successful verification where not tested.
 
 References: [configuration](https://opencode.ai/docs/config/),
 [agents](https://opencode.ai/docs/agents), [models](https://opencode.ai/docs/models),
-[CLI commands](https://opencode.ai/docs/cli/commands),
-[plugins](https://opencode.ai/docs/plugins/),
+[CLI](https://opencode.ai/docs/cli),
+[plugins](https://opencode.ai/docs/build/plugins),
 [skills](https://opencode.ai/docs/skills), and
 [Superpowers OpenCode guide](https://github.com/obra/superpowers/blob/main/docs/README.opencode.md).

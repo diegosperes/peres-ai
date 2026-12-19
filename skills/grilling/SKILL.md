@@ -27,4 +27,6 @@ Each round the user answers reshapes the tree: settled decisions push the fronti
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
 
+When another agent or workflow invokes grilling, route operational blockers and escalation decisions back to the invoker, which decides whether user involvement is necessary. Do not independently escalate operational issues to the user. If you are the invoking agent and are running grilling yourself, make the escalation decision directly rather than dispatching to yourself. This rule does not change normal interview questions, user decisions, or the requirement for explicit user confirmation.
+
 The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.

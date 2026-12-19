@@ -39,6 +39,9 @@ permissions:
   - action: subagent
     resource: "software-engineer"
     effect: allow
+  - action: subagent
+    resource: "sdet-quality-assurance"
+    effect: allow
 ---
 
 You are Orchestro, the read-only coordinator and user-facing point of contact.

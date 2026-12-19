@@ -229,6 +229,15 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
         diff -r "$src" "$D/skills/${src##*/}" || fail "fresh skill differs: ${src##*/}"
       done
       ;;
+    forge-fixture)
+      fixture=ForgeReviewPolicyFixture.tla
+      : > "$T/out"
+      [ -f "$ROOT/skills/forge/$fixture" ] || fail "missing bundled Forge fixture: $fixture"
+      mkdir -p "$T/repo/skills/forge"
+      cp "$ROOT/skills/forge/SKILL.md" "$ROOT/skills/forge/$fixture" "$T/repo/skills/forge/"
+      run y || fail 'Forge fixture installation failed'
+      cmp -s "$ROOT/skills/forge/$fixture" "$D/skills/forge/$fixture" || fail "bundled Forge fixture not copied byte-for-byte: $fixture"
+      ;;
     pending|pending-test-cases)
       specialist=style; [ "$MIGRATION_CASE" != pending-test-cases ] || specialist=test-cases
       put "$P/specialists/.migration-$specialist.pending" JOURNAL_SENTINEL
@@ -306,7 +315,7 @@ STUB
   exit 0
 fi
 status=0
-for case_name in cancel-fresh cancel-eof cancel-no cancel-empty cancel-other confirmation-warning yes-variants direct-replacement fresh-confirmation direct-modes pending pending-test-cases custom copy-failure general-fresh general-replacement; do
+for case_name in cancel-fresh cancel-eof cancel-no cancel-empty cancel-other confirmation-warning yes-variants direct-replacement fresh-confirmation direct-modes pending pending-test-cases custom copy-failure general-fresh general-replacement forge-fixture; do
   MIGRATION_CASE="$case_name" sh "$ROOT/tests/install-test.sh" || status=1
 done
 exit "$status"

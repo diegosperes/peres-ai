@@ -1,0 +1,204 @@
+source	path	section	example_count	inline_mentions	block_pair_status	good_bad_pair	example_ids
+EG	_content/doc/effective_go.html	Getters	6	5	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0040 EG-X0041 EG-X0042 EG-X0043 EG-X0044 EG-X0045
+EG	_content/doc/effective_go.html	allocation_make	16	14	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0223 EG-X0224 EG-X0225 EG-X0226 EG-X0227 EG-X0228 EG-X0229 EG-X0230 EG-X0231 EG-X0232 EG-X0233 EG-X0234 EG-X0235 EG-X0236 EG-X0237 EG-X0238
+EG	_content/doc/effective_go.html	allocation_new	23	21	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0188 EG-X0189 EG-X0190 EG-X0191 EG-X0192 EG-X0193 EG-X0194 EG-X0195 EG-X0196 EG-X0197 EG-X0198 EG-X0199 EG-X0200 EG-X0201 EG-X0202 EG-X0203 EG-X0204 EG-X0205 EG-X0206 EG-X0207 EG-X0208 EG-X0209 EG-X0210
+EG	_content/doc/effective_go.html	append	19	16	"{""unpaired"": 3}"	no source-provided good/bad pair	EG-X0356 EG-X0357 EG-X0358 EG-X0359 EG-X0360 EG-X0361 EG-X0362 EG-X0363 EG-X0364 EG-X0365 EG-X0366 EG-X0367 EG-X0368 EG-X0369 EG-X0370 EG-X0371 EG-X0372 EG-X0373 EG-X0374
+EG	_content/doc/effective_go.html	arrays	3	2	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0239 EG-X0240 EG-X0241
+EG	_content/doc/effective_go.html	blank	3	3	{}	no source-provided good/bad pair	EG-X0522 EG-X0523 EG-X0524
+EG	_content/doc/effective_go.html	blank_assign	4	2	"{""unpaired"": 1, ""bad-only"": 1}"	no source-provided good/bad pair	EG-X0525 EG-X0526 EG-X0527 EG-X0528
+EG	_content/doc/effective_go.html	blank_implements	16	13	"{""unpaired"": 3}"	no source-provided good/bad pair	EG-X0540 EG-X0541 EG-X0542 EG-X0543 EG-X0544 EG-X0545 EG-X0546 EG-X0547 EG-X0548 EG-X0549 EG-X0550 EG-X0551 EG-X0552 EG-X0553 EG-X0554 EG-X0555
+EG	_content/doc/effective_go.html	blank_import	5	4	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0535 EG-X0536 EG-X0537 EG-X0538 EG-X0539
+EG	_content/doc/effective_go.html	blank_unused	6	4	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0529 EG-X0530 EG-X0531 EG-X0532 EG-X0533 EG-X0534
+EG	_content/doc/effective_go.html	chan_of_chan	5	2	"{""unpaired"": 3}"	no source-provided good/bad pair	EG-X0640 EG-X0641 EG-X0642 EG-X0643 EG-X0644
+EG	_content/doc/effective_go.html	channels	16	11	"{""unpaired"": 5}"	no source-provided good/bad pair	EG-X0624 EG-X0625 EG-X0626 EG-X0627 EG-X0628 EG-X0629 EG-X0630 EG-X0631 EG-X0632 EG-X0633 EG-X0634 EG-X0635 EG-X0636 EG-X0637 EG-X0638 EG-X0639
+EG	_content/doc/effective_go.html	commentary	2	2	{}	no source-provided good/bad pair	EG-X0015 EG-X0016
+EG	_content/doc/effective_go.html	composite_literals	12	7	"{""unpaired"": 5}"	no source-provided good/bad pair	EG-X0211 EG-X0212 EG-X0213 EG-X0214 EG-X0215 EG-X0216 EG-X0217 EG-X0218 EG-X0219 EG-X0220 EG-X0221 EG-X0222
+EG	_content/doc/effective_go.html	concurrency	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	constants	21	19	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0375 EG-X0376 EG-X0377 EG-X0378 EG-X0379 EG-X0380 EG-X0381 EG-X0382 EG-X0383 EG-X0384 EG-X0385 EG-X0386 EG-X0387 EG-X0388 EG-X0389 EG-X0390 EG-X0391 EG-X0392 EG-X0393 EG-X0394 EG-X0395
+EG	_content/doc/effective_go.html	control-structures	10	10	{}	no source-provided good/bad pair	EG-X0070 EG-X0071 EG-X0072 EG-X0073 EG-X0074 EG-X0075 EG-X0076 EG-X0077 EG-X0078 EG-X0079
+EG	_content/doc/effective_go.html	conversions	17	15	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0433 EG-X0434 EG-X0435 EG-X0436 EG-X0437 EG-X0438 EG-X0439 EG-X0440 EG-X0441 EG-X0442 EG-X0443 EG-X0444 EG-X0445 EG-X0446 EG-X0447 EG-X0448 EG-X0449
+EG	_content/doc/effective_go.html	data	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	defer	13	8	"{""unpaired"": 5}"	no source-provided good/bad pair	EG-X0175 EG-X0176 EG-X0177 EG-X0178 EG-X0179 EG-X0180 EG-X0181 EG-X0182 EG-X0183 EG-X0184 EG-X0185 EG-X0186 EG-X0187
+EG	_content/doc/effective_go.html	embedding	64	54	"{""unpaired"": 10}"	no source-provided good/bad pair	EG-X0556 EG-X0557 EG-X0558 EG-X0559 EG-X0560 EG-X0561 EG-X0562 EG-X0563 EG-X0564 EG-X0565 EG-X0566 EG-X0567 EG-X0568 EG-X0569 EG-X0570 EG-X0571 EG-X0572 EG-X0573 EG-X0574 EG-X0575 EG-X0576 EG-X0577 EG-X0578 EG-X0579 EG-X0580 EG-X0581 EG-X0582 EG-X0583 EG-X0584 EG-X0585 EG-X0586 EG-X0587 EG-X0588 EG-X0589 EG-X0590 EG-X0591 EG-X0592 EG-X0593 EG-X0594 EG-X0595 EG-X0596 EG-X0597 EG-X0598 EG-X0599 EG-X0600 EG-X0601 EG-X0602 EG-X0603 EG-X0604 EG-X0605 EG-X0606 EG-X0607 EG-X0608 EG-X0609 EG-X0610 EG-X0611 EG-X0612 EG-X0613 EG-X0614 EG-X0615 EG-X0616 EG-X0617 EG-X0618 EG-X0619
+EG	_content/doc/effective_go.html	errors	23	19	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0661 EG-X0662 EG-X0663 EG-X0664 EG-X0665 EG-X0666 EG-X0667 EG-X0668 EG-X0669 EG-X0670 EG-X0671 EG-X0672 EG-X0673 EG-X0674 EG-X0675 EG-X0676 EG-X0677 EG-X0678 EG-X0679 EG-X0680 EG-X0681 EG-X0682 EG-X0683
+EG	_content/doc/effective_go.html	examples	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	for	20	12	"{""unpaired"": 8}"	no source-provided good/bad pair	EG-X0118 EG-X0119 EG-X0120 EG-X0121 EG-X0122 EG-X0123 EG-X0124 EG-X0125 EG-X0126 EG-X0127 EG-X0128 EG-X0129 EG-X0130 EG-X0131 EG-X0132 EG-X0133 EG-X0134 EG-X0135 EG-X0136 EG-X0137
+EG	_content/doc/effective_go.html	formatting	14	11	"{""unpaired"": 3}"	no source-provided good/bad pair	EG-X0001 EG-X0002 EG-X0003 EG-X0004 EG-X0005 EG-X0006 EG-X0007 EG-X0008 EG-X0009 EG-X0010 EG-X0011 EG-X0012 EG-X0013 EG-X0014
+EG	_content/doc/effective_go.html	functions	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	generality	15	13	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0463 EG-X0464 EG-X0465 EG-X0466 EG-X0467 EG-X0468 EG-X0469 EG-X0470 EG-X0471 EG-X0472 EG-X0473 EG-X0474 EG-X0475 EG-X0476 EG-X0477
+EG	_content/doc/effective_go.html	goroutines	4	2	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0620 EG-X0621 EG-X0622 EG-X0623
+EG	_content/doc/effective_go.html	if	18	14	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0080 EG-X0081 EG-X0082 EG-X0083 EG-X0084 EG-X0085 EG-X0086 EG-X0087 EG-X0088 EG-X0089 EG-X0090 EG-X0091 EG-X0092 EG-X0093 EG-X0094 EG-X0095 EG-X0096 EG-X0097
+EG	_content/doc/effective_go.html	init	5	4	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0397 EG-X0398 EG-X0399 EG-X0400 EG-X0401
+EG	_content/doc/effective_go.html	initialization	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	interface-names	11	11	{}	no source-provided good/bad pair	EG-X0046 EG-X0047 EG-X0048 EG-X0049 EG-X0050 EG-X0051 EG-X0052 EG-X0053 EG-X0054 EG-X0055 EG-X0056
+EG	_content/doc/effective_go.html	interface_conversions	13	8	"{""unpaired"": 5}"	no source-provided good/bad pair	EG-X0450 EG-X0451 EG-X0452 EG-X0453 EG-X0454 EG-X0455 EG-X0456 EG-X0457 EG-X0458 EG-X0459 EG-X0460 EG-X0461 EG-X0462
+EG	_content/doc/effective_go.html	interface_methods	44	35	"{""unpaired"": 9}"	no source-provided good/bad pair	EG-X0478 EG-X0479 EG-X0480 EG-X0481 EG-X0482 EG-X0483 EG-X0484 EG-X0485 EG-X0486 EG-X0487 EG-X0488 EG-X0489 EG-X0490 EG-X0491 EG-X0492 EG-X0493 EG-X0494 EG-X0495 EG-X0496 EG-X0497 EG-X0498 EG-X0499 EG-X0500 EG-X0501 EG-X0502 EG-X0503 EG-X0504 EG-X0505 EG-X0506 EG-X0507 EG-X0508 EG-X0509 EG-X0510 EG-X0511 EG-X0512 EG-X0513 EG-X0514 EG-X0515 EG-X0516 EG-X0517 EG-X0518 EG-X0519 EG-X0520 EG-X0521
+EG	_content/doc/effective_go.html	interfaces	12	11	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0421 EG-X0422 EG-X0423 EG-X0424 EG-X0425 EG-X0426 EG-X0427 EG-X0428 EG-X0429 EG-X0430 EG-X0431 EG-X0432
+EG	_content/doc/effective_go.html	interfaces_and_types	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	introduction	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	leaky_buffer	9	7	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0652 EG-X0653 EG-X0654 EG-X0655 EG-X0656 EG-X0657 EG-X0658 EG-X0659 EG-X0660
+EG	_content/doc/effective_go.html	maps	18	11	"{""unpaired"": 7}"	no source-provided good/bad pair	EG-X0263 EG-X0264 EG-X0265 EG-X0266 EG-X0267 EG-X0268 EG-X0269 EG-X0270 EG-X0271 EG-X0272 EG-X0273 EG-X0274 EG-X0275 EG-X0276 EG-X0277 EG-X0278 EG-X0279 EG-X0280
+EG	_content/doc/effective_go.html	methods	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	mixed-caps	2	2	{}	no source-provided good/bad pair	EG-X0057 EG-X0058
+EG	_content/doc/effective_go.html	multiple-returns	13	10	"{""unpaired"": 3}"	no source-provided good/bad pair	EG-X0156 EG-X0157 EG-X0158 EG-X0159 EG-X0160 EG-X0161 EG-X0162 EG-X0163 EG-X0164 EG-X0165 EG-X0166 EG-X0167 EG-X0168
+EG	_content/doc/effective_go.html	named-results	6	4	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0169 EG-X0170 EG-X0171 EG-X0172 EG-X0173 EG-X0174
+EG	_content/doc/effective_go.html	names	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	package-names	23	22	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0017 EG-X0018 EG-X0019 EG-X0020 EG-X0021 EG-X0022 EG-X0023 EG-X0024 EG-X0025 EG-X0026 EG-X0027 EG-X0028 EG-X0029 EG-X0030 EG-X0031 EG-X0032 EG-X0033 EG-X0034 EG-X0035 EG-X0036 EG-X0037 EG-X0038 EG-X0039
+EG	_content/doc/effective_go.html	panic	7	5	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0684 EG-X0685 EG-X0686 EG-X0687 EG-X0688 EG-X0689 EG-X0690
+EG	_content/doc/effective_go.html	parallel	7	3	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0645 EG-X0646 EG-X0647 EG-X0648 EG-X0649 EG-X0650 EG-X0651
+EG	_content/doc/effective_go.html	pointers_vs_values	19	15	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0402 EG-X0403 EG-X0404 EG-X0405 EG-X0406 EG-X0407 EG-X0408 EG-X0409 EG-X0410 EG-X0411 EG-X0412 EG-X0413 EG-X0414 EG-X0415 EG-X0416 EG-X0417 EG-X0418 EG-X0419 EG-X0420
+EG	_content/doc/effective_go.html	printing	75	59	"{""unpaired"": 16}"	no source-provided good/bad pair	EG-X0281 EG-X0282 EG-X0283 EG-X0284 EG-X0285 EG-X0286 EG-X0287 EG-X0288 EG-X0289 EG-X0290 EG-X0291 EG-X0292 EG-X0293 EG-X0294 EG-X0295 EG-X0296 EG-X0297 EG-X0298 EG-X0299 EG-X0300 EG-X0301 EG-X0302 EG-X0303 EG-X0304 EG-X0305 EG-X0306 EG-X0307 EG-X0308 EG-X0309 EG-X0310 EG-X0311 EG-X0312 EG-X0313 EG-X0314 EG-X0315 EG-X0316 EG-X0317 EG-X0318 EG-X0319 EG-X0320 EG-X0321 EG-X0322 EG-X0323 EG-X0324 EG-X0325 EG-X0326 EG-X0327 EG-X0328 EG-X0329 EG-X0330 EG-X0331 EG-X0332 EG-X0333 EG-X0334 EG-X0335 EG-X0336 EG-X0337 EG-X0338 EG-X0339 EG-X0340 EG-X0341 EG-X0342 EG-X0343 EG-X0344 EG-X0345 EG-X0346 EG-X0347 EG-X0348 EG-X0349 EG-X0350 EG-X0351 EG-X0352 EG-X0353 EG-X0354 EG-X0355
+EG	_content/doc/effective_go.html	recover	36	33	"{""unpaired"": 3}"	no source-provided good/bad pair	EG-X0691 EG-X0692 EG-X0693 EG-X0694 EG-X0695 EG-X0696 EG-X0697 EG-X0698 EG-X0699 EG-X0700 EG-X0701 EG-X0702 EG-X0703 EG-X0704 EG-X0705 EG-X0706 EG-X0707 EG-X0708 EG-X0709 EG-X0710 EG-X0711 EG-X0712 EG-X0713 EG-X0714 EG-X0715 EG-X0716 EG-X0717 EG-X0718 EG-X0719 EG-X0720 EG-X0721 EG-X0722 EG-X0723 EG-X0724 EG-X0725 EG-X0726
+EG	_content/doc/effective_go.html	redeclaration	20	18	"{""unpaired"": 2}"	no source-provided good/bad pair	EG-X0098 EG-X0099 EG-X0100 EG-X0101 EG-X0102 EG-X0103 EG-X0104 EG-X0105 EG-X0106 EG-X0107 EG-X0108 EG-X0109 EG-X0110 EG-X0111 EG-X0112 EG-X0113 EG-X0114 EG-X0115 EG-X0116 EG-X0117
+EG	_content/doc/effective_go.html	semicolons	11	7	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0059 EG-X0060 EG-X0061 EG-X0062 EG-X0063 EG-X0064 EG-X0065 EG-X0066 EG-X0067 EG-X0068 EG-X0069
+EG	_content/doc/effective_go.html	sharing	0	0	{}	no source-provided good/bad pair	-
+EG	_content/doc/effective_go.html	slices	16	12	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0242 EG-X0243 EG-X0244 EG-X0245 EG-X0246 EG-X0247 EG-X0248 EG-X0249 EG-X0250 EG-X0251 EG-X0252 EG-X0253 EG-X0254 EG-X0255 EG-X0256 EG-X0257
+EG	_content/doc/effective_go.html	switch	16	12	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0138 EG-X0139 EG-X0140 EG-X0141 EG-X0142 EG-X0143 EG-X0144 EG-X0145 EG-X0146 EG-X0147 EG-X0148 EG-X0149 EG-X0150 EG-X0151 EG-X0152 EG-X0153
+EG	_content/doc/effective_go.html	two_dimensional_slices	5	1	"{""unpaired"": 4}"	no source-provided good/bad pair	EG-X0258 EG-X0259 EG-X0260 EG-X0261 EG-X0262
+EG	_content/doc/effective_go.html	type_switch	2	1	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0154 EG-X0155
+EG	_content/doc/effective_go.html	variables	1	0	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0396
+EG	_content/doc/effective_go.html	web_server	16	15	"{""unpaired"": 1}"	no source-provided good/bad pair	EG-X0727 EG-X0728 EG-X0729 EG-X0730 EG-X0731 EG-X0732 EG-X0733 EG-X0734 EG-X0735 EG-X0736 EG-X0737 EG-X0738 EG-X0739 EG-X0740 EG-X0741 EG-X0742
+UG	style.md	Avoid Embedding Types in Public Structs	7	2	"{""unpaired"": 1, ""paired"": 4}"	source pair present	UG-X0152 UG-X0153 UG-X0154 UG-X0155 UG-X0156 UG-X0157 UG-X0158
+UG	style.md	Avoid Mutable Globals	4	0	"{""paired"": 4}"	source pair present	UG-X0148 UG-X0149 UG-X0150 UG-X0151
+UG	style.md	Avoid Naked Parameters	5	2	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0322 UG-X0323 UG-X0324 UG-X0325 UG-X0326
+UG	style.md	Avoid Unnecessary Complexity in Table Tests	10	8	"{""paired"": 2}"	source pair present	UG-X0372 UG-X0373 UG-X0374 UG-X0375 UG-X0376 UG-X0377 UG-X0378 UG-X0379 UG-X0380 UG-X0381
+UG	style.md	Avoid Using Built-In Names	5	1	"{""paired"": 4}"	source pair present	UG-X0159 UG-X0160 UG-X0161 UG-X0162 UG-X0163
+UG	style.md	Avoid `init()`	14	10	"{""paired"": 4}"	source pair present	UG-X0164 UG-X0165 UG-X0166 UG-X0167 UG-X0168 UG-X0169 UG-X0170 UG-X0171 UG-X0172 UG-X0173 UG-X0174 UG-X0175 UG-X0176 UG-X0177
+UG	style.md	Avoid overly long lines	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Avoid repeated string-to-byte conversions	4	0	"{""paired"": 4}"	source pair present	UG-X0232 UG-X0233 UG-X0234 UG-X0235
+UG	style.md	Be Consistent	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Channel Size is One or None	2	0	"{""paired"": 2}"	source pair present	UG-X0034 UG-X0035
+UG	style.md	Copy Slices and Maps at Boundaries	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Defer to Clean Up	3	1	"{""paired"": 2}"	source pair present	UG-X0031 UG-X0032 UG-X0033
+UG	style.md	Don't Panic	7	2	"{""paired"": 4, ""unpaired"": 1}"	source pair present	UG-X0136 UG-X0137 UG-X0138 UG-X0139 UG-X0140 UG-X0141 UG-X0142
+UG	style.md	Don't fire-and-forget goroutines	4	2	"{""paired"": 2}"	source pair present	UG-X0210 UG-X0211 UG-X0212 UG-X0213
+UG	style.md	Embedding in Structs	8	0	"{""paired"": 8}"	source pair present	UG-X0290 UG-X0291 UG-X0292 UG-X0293 UG-X0294 UG-X0295 UG-X0296 UG-X0297
+UG	style.md	Error Naming	5	3	"{""unpaired"": 2}"	no source-provided good/bad pair	UG-X0120 UG-X0121 UG-X0122 UG-X0123 UG-X0124
+UG	style.md	Error Types	17	13	"{""unpaired"": 4}"	no source-provided good/bad pair	UG-X0087 UG-X0088 UG-X0089 UG-X0090 UG-X0091 UG-X0092 UG-X0093 UG-X0094 UG-X0095 UG-X0096 UG-X0097 UG-X0098 UG-X0099 UG-X0100 UG-X0101 UG-X0102 UG-X0103
+UG	style.md	Error Wrapping	16	12	"{""paired"": 4}"	source pair present	UG-X0104 UG-X0105 UG-X0106 UG-X0107 UG-X0108 UG-X0109 UG-X0110 UG-X0111 UG-X0112 UG-X0113 UG-X0114 UG-X0115 UG-X0116 UG-X0117 UG-X0118 UG-X0119
+UG	style.md	Errors	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Exit Once	21	17	"{""paired"": 2, ""unpaired"": 2}"	source pair present	UG-X0187 UG-X0188 UG-X0189 UG-X0190 UG-X0191 UG-X0192 UG-X0193 UG-X0194 UG-X0195 UG-X0196 UG-X0197 UG-X0198 UG-X0199 UG-X0200 UG-X0201 UG-X0202 UG-X0203 UG-X0204 UG-X0205 UG-X0206 UG-X0207
+UG	style.md	Exit in Main	9	7	"{""paired"": 2}"	source pair present	UG-X0178 UG-X0179 UG-X0180 UG-X0181 UG-X0182 UG-X0183 UG-X0184 UG-X0185 UG-X0186
+UG	style.md	Format Strings outside Printf	5	3	"{""paired"": 2}"	source pair present	UG-X0351 UG-X0352 UG-X0353 UG-X0354 UG-X0355
+UG	style.md	Function Grouping and Ordering	7	5	"{""paired"": 2}"	source pair present	UG-X0269 UG-X0270 UG-X0271 UG-X0272 UG-X0273 UG-X0274 UG-X0275
+UG	style.md	Function Names	1	1	{}	no source-provided good/bad pair	UG-X0265
+UG	style.md	Functional Options	9	4	"{""paired"": 4, ""unpaired"": 1}"	source pair present	UG-X0386 UG-X0387 UG-X0388 UG-X0389 UG-X0390 UG-X0391 UG-X0392 UG-X0393 UG-X0394
+UG	style.md	Group Similar Declarations	10	0	"{""paired"": 10}"	source pair present	UG-X0251 UG-X0252 UG-X0253 UG-X0254 UG-X0255 UG-X0256 UG-X0257 UG-X0258 UG-X0259 UG-X0260
+UG	style.md	Guidelines	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Handle Errors Once	9	5	"{""paired"": 4}"	source pair present	UG-X0125 UG-X0126 UG-X0127 UG-X0128 UG-X0129 UG-X0130 UG-X0131 UG-X0132 UG-X0133
+UG	style.md	Handle Type Assertion Failures	2	0	"{""paired"": 2}"	source pair present	UG-X0134 UG-X0135
+UG	style.md	Import Aliasing	3	0	"{""unpaired"": 1, ""paired"": 2}"	source pair present	UG-X0266 UG-X0267 UG-X0268
+UG	style.md	Import Group Ordering	2	0	"{""paired"": 2}"	source pair present	UG-X0261 UG-X0262
+UG	style.md	Initializing Maps	7	3	"{""paired"": 4}"	source pair present	UG-X0344 UG-X0345 UG-X0346 UG-X0347 UG-X0348 UG-X0349 UG-X0350
+UG	style.md	Initializing Struct References	4	2	"{""paired"": 2}"	source pair present	UG-X0340 UG-X0341 UG-X0342 UG-X0343
+UG	style.md	Initializing Structs	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Introduction	5	5	{}	no source-provided good/bad pair	UG-X0001 UG-X0002 UG-X0003 UG-X0004 UG-X0005
+UG	style.md	Lint Runners	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Linting	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Local Variable Declarations	6	2	"{""paired"": 4}"	source pair present	UG-X0298 UG-X0299 UG-X0300 UG-X0301 UG-X0302 UG-X0303
+UG	style.md	Naming Printf-style Functions	9	8	"{""unpaired"": 1}"	no source-provided good/bad pair	UG-X0356 UG-X0357 UG-X0358 UG-X0359 UG-X0360 UG-X0361 UG-X0362 UG-X0363 UG-X0364
+UG	style.md	No goroutines in `init()`	8	6	"{""paired"": 2}"	source pair present	UG-X0218 UG-X0219 UG-X0220 UG-X0221 UG-X0222 UG-X0223 UG-X0224 UG-X0225
+UG	style.md	Omit Zero Value Fields in Structs	3	0	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0333 UG-X0334 UG-X0335
+UG	style.md	Package Names	2	2	{}	no source-provided good/bad pair	UG-X0263 UG-X0264
+UG	style.md	Parallel Tests	4	3	"{""unpaired"": 1}"	no source-provided good/bad pair	UG-X0382 UG-X0383 UG-X0384 UG-X0385
+UG	style.md	Patterns	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Performance	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Pointers to Interfaces	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Prefer Specifying Container Capacity	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Prefer strconv over fmt	6	2	"{""paired"": 4}"	source pair present	UG-X0226 UG-X0227 UG-X0228 UG-X0229 UG-X0230 UG-X0231
+UG	style.md	Prefix Unexported Globals with _	6	4	"{""paired"": 2}"	source pair present	UG-X0284 UG-X0285 UG-X0286 UG-X0287 UG-X0288 UG-X0289
+UG	style.md	Receivers and Interfaces	2	0	"{""unpaired"": 2}"	no source-provided good/bad pair	UG-X0014 UG-X0015
+UG	style.md	Receiving Slices and Maps	2	0	"{""paired"": 2}"	source pair present	UG-X0027 UG-X0028
+UG	style.md	Reduce Nesting	2	0	"{""paired"": 2}"	source pair present	UG-X0276 UG-X0277
+UG	style.md	Reduce Scope of Variables	6	0	"{""paired"": 6}"	source pair present	UG-X0316 UG-X0317 UG-X0318 UG-X0319 UG-X0320 UG-X0321
+UG	style.md	Returning Slices and Maps	2	0	"{""paired"": 2}"	source pair present	UG-X0029 UG-X0030
+UG	style.md	Specifying Map Capacity Hints	7	4	"{""unpaired"": 1, ""paired"": 2}"	source pair present	UG-X0236 UG-X0237 UG-X0238 UG-X0239 UG-X0240 UG-X0241 UG-X0242
+UG	style.md	Specifying Slice Capacity	8	3	"{""unpaired"": 1, ""paired"": 4}"	source pair present	UG-X0243 UG-X0244 UG-X0245 UG-X0246 UG-X0247 UG-X0248 UG-X0249 UG-X0250
+UG	style.md	Start Enums at One	5	2	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0036 UG-X0037 UG-X0038 UG-X0039 UG-X0040
+UG	style.md	Style	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Test Tables	7	4	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0365 UG-X0366 UG-X0367 UG-X0368 UG-X0369 UG-X0370 UG-X0371
+UG	style.md	Top-level Variable Declarations	4	1	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0280 UG-X0281 UG-X0282 UG-X0283
+UG	style.md	Uber Go Style Guide	0	0	{}	no source-provided good/bad pair	-
+UG	style.md	Unnecessary Else	2	0	"{""paired"": 2}"	source pair present	UG-X0278 UG-X0279
+UG	style.md	Use Field Names to Initialize Structs	4	1	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0329 UG-X0330 UG-X0331 UG-X0332
+UG	style.md	Use Raw String Literals to Avoid Escaping	2	0	"{""paired"": 2}"	source pair present	UG-X0327 UG-X0328
+UG	style.md	"Use `""time""` to handle time"	2	2	{}	no source-provided good/bad pair	UG-X0041 UG-X0042
+UG	style.md	Use `time.Duration` for periods of time	7	4	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0048 UG-X0049 UG-X0050 UG-X0051 UG-X0052 UG-X0053 UG-X0054
+UG	style.md	Use `time.Time` and `time.Duration` with external systems	32	30	"{""paired"": 2}"	source pair present	UG-X0055 UG-X0056 UG-X0057 UG-X0058 UG-X0059 UG-X0060 UG-X0061 UG-X0062 UG-X0063 UG-X0064 UG-X0065 UG-X0066 UG-X0067 UG-X0068 UG-X0069 UG-X0070 UG-X0071 UG-X0072 UG-X0073 UG-X0074 UG-X0075 UG-X0076 UG-X0077 UG-X0078 UG-X0079 UG-X0080 UG-X0081 UG-X0082 UG-X0083 UG-X0084 UG-X0085 UG-X0086
+UG	style.md	Use `time.Time` for instants of time	5	3	"{""paired"": 2}"	source pair present	UG-X0043 UG-X0044 UG-X0045 UG-X0046 UG-X0047
+UG	style.md	Use `var` for Zero Value Structs	4	2	"{""paired"": 2}"	source pair present	UG-X0336 UG-X0337 UG-X0338 UG-X0339
+UG	style.md	Use field tags in marshaled structs	2	0	"{""paired"": 2}"	source pair present	UG-X0208 UG-X0209
+UG	style.md	Use `go.uber.org/atomic`	5	3	"{""paired"": 2}"	source pair present	UG-X0143 UG-X0144 UG-X0145 UG-X0146 UG-X0147
+UG	style.md	Verify Interface Compliance	8	5	"{""paired"": 2, ""unpaired"": 1}"	source pair present	UG-X0006 UG-X0007 UG-X0008 UG-X0009 UG-X0010 UG-X0011 UG-X0012 UG-X0013
+UG	style.md	Wait for goroutines to exit	4	2	"{""unpaired"": 2}"	no source-provided good/bad pair	UG-X0214 UG-X0215 UG-X0216 UG-X0217
+UG	style.md	Zero-value Mutexes are Valid	11	7	"{""paired"": 4}"	source pair present	UG-X0016 UG-X0017 UG-X0018 UG-X0019 UG-X0020 UG-X0021 UG-X0022 UG-X0023 UG-X0024 UG-X0025 UG-X0026
+UG	style.md	nil is a valid slice	12	6	"{""paired"": 6}"	source pair present	UG-X0304 UG-X0305 UG-X0306 UG-X0307 UG-X0308 UG-X0309 UG-X0310 UG-X0311 UG-X0312 UG-X0313 UG-X0314 UG-X0315
+US	src/atomic.md	Use `go.uber.org/atomic`	5	3	"{""paired"": 2}"	source pair present	US-X0143 US-X0144 US-X0145 US-X0146 US-X0147
+US	src/builtin-name.md	Avoid Using Built-In Names	5	1	"{""paired"": 4}"	source pair present	US-X0159 US-X0160 US-X0161 US-X0162 US-X0163
+US	src/channel-size.md	Channel Size is One or None	2	0	"{""paired"": 2}"	source pair present	US-X0034 US-X0035
+US	src/consistency.md	Be Consistent	0	0	{}	no source-provided good/bad pair	-
+US	src/container-capacity.md	Prefer Specifying Container Capacity	0	0	{}	no source-provided good/bad pair	-
+US	src/container-capacity.md	Specifying Map Capacity Hints	7	4	"{""unpaired"": 1, ""paired"": 2}"	source pair present	US-X0236 US-X0237 US-X0238 US-X0239 US-X0240 US-X0241 US-X0242
+US	src/container-capacity.md	Specifying Slice Capacity	8	3	"{""unpaired"": 1, ""paired"": 4}"	source pair present	US-X0243 US-X0244 US-X0245 US-X0246 US-X0247 US-X0248 US-X0249 US-X0250
+US	src/container-copy.md	Copy Slices and Maps at Boundaries	0	0	{}	no source-provided good/bad pair	-
+US	src/container-copy.md	Receiving Slices and Maps	2	0	"{""paired"": 2}"	source pair present	US-X0027 US-X0028
+US	src/container-copy.md	Returning Slices and Maps	2	0	"{""paired"": 2}"	source pair present	US-X0029 US-X0030
+US	src/decl-group.md	Group Similar Declarations	10	0	"{""paired"": 10}"	source pair present	US-X0251 US-X0252 US-X0253 US-X0254 US-X0255 US-X0256 US-X0257 US-X0258 US-X0259 US-X0260
+US	src/defer-clean.md	Defer to Clean Up	3	1	"{""paired"": 2}"	source pair present	US-X0031 US-X0032 US-X0033
+US	src/else-unnecessary.md	Unnecessary Else	2	0	"{""paired"": 2}"	source pair present	US-X0278 US-X0279
+US	src/embed-public.md	Avoid Embedding Types in Public Structs	7	2	"{""unpaired"": 1, ""paired"": 4}"	source pair present	US-X0152 US-X0153 US-X0154 US-X0155 US-X0156 US-X0157 US-X0158
+US	src/enum-start.md	Start Enums at One	5	2	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0036 US-X0037 US-X0038 US-X0039 US-X0040
+US	src/error-name.md	Error Naming	5	3	"{""unpaired"": 2}"	no source-provided good/bad pair	US-X0120 US-X0121 US-X0122 US-X0123 US-X0124
+US	src/error-once.md	Handle Errors Once	9	5	"{""paired"": 4}"	source pair present	US-X0125 US-X0126 US-X0127 US-X0128 US-X0129 US-X0130 US-X0131 US-X0132 US-X0133
+US	src/error-type.md	Error Types	17	13	"{""unpaired"": 4}"	no source-provided good/bad pair	US-X0087 US-X0088 US-X0089 US-X0090 US-X0091 US-X0092 US-X0093 US-X0094 US-X0095 US-X0096 US-X0097 US-X0098 US-X0099 US-X0100 US-X0101 US-X0102 US-X0103
+US	src/error-wrap.md	Error Wrapping	16	12	"{""paired"": 4}"	source pair present	US-X0104 US-X0105 US-X0106 US-X0107 US-X0108 US-X0109 US-X0110 US-X0111 US-X0112 US-X0113 US-X0114 US-X0115 US-X0116 US-X0117 US-X0118 US-X0119
+US	src/exit-main.md	Exit in Main	9	7	"{""paired"": 2}"	source pair present	US-X0178 US-X0179 US-X0180 US-X0181 US-X0182 US-X0183 US-X0184 US-X0185 US-X0186
+US	src/exit-once.md	Exit Once	21	17	"{""paired"": 2, ""unpaired"": 2}"	source pair present	US-X0187 US-X0188 US-X0189 US-X0190 US-X0191 US-X0192 US-X0193 US-X0194 US-X0195 US-X0196 US-X0197 US-X0198 US-X0199 US-X0200 US-X0201 US-X0202 US-X0203 US-X0204 US-X0205 US-X0206 US-X0207
+US	src/function-name.md	Function Names	1	1	{}	no source-provided good/bad pair	US-X0265
+US	src/function-order.md	Function Grouping and Ordering	7	5	"{""paired"": 2}"	source pair present	US-X0269 US-X0270 US-X0271 US-X0272 US-X0273 US-X0274 US-X0275
+US	src/functional-option.md	Functional Options	9	4	"{""paired"": 4, ""unpaired"": 1}"	source pair present	US-X0386 US-X0387 US-X0388 US-X0389 US-X0390 US-X0391 US-X0392 US-X0393 US-X0394
+US	src/global-decl.md	Top-level Variable Declarations	4	1	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0280 US-X0281 US-X0282 US-X0283
+US	src/global-mut.md	Avoid Mutable Globals	4	0	"{""paired"": 4}"	source pair present	US-X0148 US-X0149 US-X0150 US-X0151
+US	src/global-name.md	Prefix Unexported Globals with _	6	4	"{""paired"": 2}"	source pair present	US-X0284 US-X0285 US-X0286 US-X0287 US-X0288 US-X0289
+US	src/goroutine-exit.md	Wait for goroutines to exit	4	2	"{""unpaired"": 2}"	no source-provided good/bad pair	US-X0214 US-X0215 US-X0216 US-X0217
+US	src/goroutine-forget.md	Don't fire-and-forget goroutines	4	2	"{""paired"": 2}"	source pair present	US-X0210 US-X0211 US-X0212 US-X0213
+US	src/goroutine-init.md	No goroutines in `init()`	8	6	"{""paired"": 2}"	source pair present	US-X0218 US-X0219 US-X0220 US-X0221 US-X0222 US-X0223 US-X0224 US-X0225
+US	src/import-alias.md	Import Aliasing	3	0	"{""unpaired"": 1, ""paired"": 2}"	source pair present	US-X0266 US-X0267 US-X0268
+US	src/import-group.md	Import Group Ordering	2	0	"{""paired"": 2}"	source pair present	US-X0261 US-X0262
+US	src/init.md	Avoid `init()`	14	10	"{""paired"": 4}"	source pair present	US-X0164 US-X0165 US-X0166 US-X0167 US-X0168 US-X0169 US-X0170 US-X0171 US-X0172 US-X0173 US-X0174 US-X0175 US-X0176 US-X0177
+US	src/interface-compliance.md	Verify Interface Compliance	8	5	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0006 US-X0007 US-X0008 US-X0009 US-X0010 US-X0011 US-X0012 US-X0013
+US	src/interface-pointer.md	Pointers to Interfaces	0	0	{}	no source-provided good/bad pair	-
+US	src/interface-receiver.md	Receivers and Interfaces	2	0	"{""unpaired"": 2}"	no source-provided good/bad pair	US-X0014 US-X0015
+US	src/intro.md	Introduction	5	5	{}	no source-provided good/bad pair	US-X0001 US-X0002 US-X0003 US-X0004 US-X0005
+US	src/line-length.md	Avoid overly long lines	0	0	{}	no source-provided good/bad pair	-
+US	src/lint.md	Lint Runners	0	0	{}	no source-provided good/bad pair	-
+US	src/lint.md	Linting	0	0	{}	no source-provided good/bad pair	-
+US	src/map-init.md	Initializing Maps	7	3	"{""paired"": 4}"	source pair present	US-X0344 US-X0345 US-X0346 US-X0347 US-X0348 US-X0349 US-X0350
+US	src/mutex-zero-value.md	Zero-value Mutexes are Valid	11	7	"{""paired"": 4}"	source pair present	US-X0016 US-X0017 US-X0018 US-X0019 US-X0020 US-X0021 US-X0022 US-X0023 US-X0024 US-X0025 US-X0026
+US	src/nest-less.md	Reduce Nesting	2	0	"{""paired"": 2}"	source pair present	US-X0276 US-X0277
+US	src/package-name.md	Package Names	2	2	{}	no source-provided good/bad pair	US-X0263 US-X0264
+US	src/panic.md	Don't Panic	7	2	"{""paired"": 4, ""unpaired"": 1}"	source pair present	US-X0136 US-X0137 US-X0138 US-X0139 US-X0140 US-X0141 US-X0142
+US	src/param-naked.md	Avoid Naked Parameters	5	2	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0322 US-X0323 US-X0324 US-X0325 US-X0326
+US	src/performance.md	Performance	0	0	{}	no source-provided good/bad pair	-
+US	src/printf-const.md	Format Strings outside Printf	5	3	"{""paired"": 2}"	source pair present	US-X0351 US-X0352 US-X0353 US-X0354 US-X0355
+US	src/printf-name.md	Naming Printf-style Functions	9	8	"{""unpaired"": 1}"	no source-provided good/bad pair	US-X0356 US-X0357 US-X0358 US-X0359 US-X0360 US-X0361 US-X0362 US-X0363 US-X0364
+US	src/slice-nil.md	nil is a valid slice	12	6	"{""paired"": 6}"	source pair present	US-X0304 US-X0305 US-X0306 US-X0307 US-X0308 US-X0309 US-X0310 US-X0311 US-X0312 US-X0313 US-X0314 US-X0315
+US	src/strconv.md	Prefer strconv over fmt	6	2	"{""paired"": 4}"	source pair present	US-X0226 US-X0227 US-X0228 US-X0229 US-X0230 US-X0231
+US	src/string-byte-slice.md	Avoid repeated string-to-byte conversions	4	0	"{""paired"": 4}"	source pair present	US-X0232 US-X0233 US-X0234 US-X0235
+US	src/string-escape.md	Use Raw String Literals to Avoid Escaping	2	0	"{""paired"": 2}"	source pair present	US-X0327 US-X0328
+US	src/struct-embed.md	Embedding in Structs	8	0	"{""paired"": 8}"	source pair present	US-X0290 US-X0291 US-X0292 US-X0293 US-X0294 US-X0295 US-X0296 US-X0297
+US	src/struct-field-key.md	Use Field Names to Initialize Structs	4	1	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0329 US-X0330 US-X0331 US-X0332
+US	src/struct-field-zero.md	Omit Zero Value Fields in Structs	3	0	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0333 US-X0334 US-X0335
+US	src/struct-pointer.md	Initializing Struct References	4	2	"{""paired"": 2}"	source pair present	US-X0340 US-X0341 US-X0342 US-X0343
+US	src/struct-tag.md	Use field tags in marshaled structs	2	0	"{""paired"": 2}"	source pair present	US-X0208 US-X0209
+US	src/struct-zero.md	Use `var` for Zero Value Structs	4	2	"{""paired"": 2}"	source pair present	US-X0336 US-X0337 US-X0338 US-X0339
+US	src/test-table.md	Avoid Unnecessary Complexity in Table Tests	10	8	"{""paired"": 2}"	source pair present	US-X0372 US-X0373 US-X0374 US-X0375 US-X0376 US-X0377 US-X0378 US-X0379 US-X0380 US-X0381
+US	src/test-table.md	Parallel Tests	4	3	"{""unpaired"": 1}"	no source-provided good/bad pair	US-X0382 US-X0383 US-X0384 US-X0385
+US	src/test-table.md	Test Tables	7	4	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0365 US-X0366 US-X0367 US-X0368 US-X0369 US-X0370 US-X0371
+US	src/time.md	"Use `""time""` to handle time"	2	2	{}	no source-provided good/bad pair	US-X0041 US-X0042
+US	src/time.md	Use `time.Duration` for periods of time	7	4	"{""paired"": 2, ""unpaired"": 1}"	source pair present	US-X0048 US-X0049 US-X0050 US-X0051 US-X0052 US-X0053 US-X0054
+US	src/time.md	Use `time.Time` and `time.Duration` with external systems	32	30	"{""paired"": 2}"	source pair present	US-X0055 US-X0056 US-X0057 US-X0058 US-X0059 US-X0060 US-X0061 US-X0062 US-X0063 US-X0064 US-X0065 US-X0066 US-X0067 US-X0068 US-X0069 US-X0070 US-X0071 US-X0072 US-X0073 US-X0074 US-X0075 US-X0076 US-X0077 US-X0078 US-X0079 US-X0080 US-X0081 US-X0082 US-X0083 US-X0084 US-X0085 US-X0086
+US	src/time.md	Use `time.Time` for instants of time	5	3	"{""paired"": 2}"	source pair present	US-X0043 US-X0044 US-X0045 US-X0046 US-X0047
+US	src/type-assert.md	Handle Type Assertion Failures	2	0	"{""paired"": 2}"	source pair present	US-X0134 US-X0135
+US	src/var-decl.md	Local Variable Declarations	6	2	"{""paired"": 4}"	source pair present	US-X0298 US-X0299 US-X0300 US-X0301 US-X0302 US-X0303
+US	src/var-scope.md	Reduce Scope of Variables	6	0	"{""paired"": 6}"	source pair present	US-X0316 US-X0317 US-X0318 US-X0319 US-X0320 US-X0321

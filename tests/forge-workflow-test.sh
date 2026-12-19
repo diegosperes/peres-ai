@@ -338,3 +338,103 @@ PY
 cmp "$ROOT/skills/forge/dispatch-requirements.md" "$T/home/.config/opencode/skills/forge/dispatch-requirements.md"
 echo 'PASS: actual model and cfg installed byte-identically'
 echo 'PASS: supporting reference installed byte-identically'
+
+# Native orchestration migration assertions and isolated adversarial fixtures.
+# Check the caller's installed copy, not the copy just created in $T/home.
+# Synthetic runs set HOME to a fixture home holding the independent copy.
+python3 - "$ROOT" "${HOME:?set HOME to the installed agent home}/.config/opencode/agents/orchestro.md" <<'PYFIX'
+import json, pathlib, re, sys
+root=pathlib.Path(sys.argv[1])
+agent_path=root/'agents/orchestro.md'
+installed_path=pathlib.Path(sys.argv[2])
+if installed_path.is_symlink() or not installed_path.is_file():
+ raise SystemExit(f'FAIL: installed Orchestro agent is not a regular file: {installed_path}')
+if agent_path.samefile(installed_path):
+ raise SystemExit('FAIL: repository and installed Orchestro agents must be distinct files')
+# Decode without newline translation so equality catches any byte difference.
+a=agent_path.read_bytes().decode('utf-8')
+installed_b=installed_path.read_bytes().decode('utf-8')
+guide=(root/'INSTALL.md').read_text()
+def checks(agent, install, installed):
+ return {
+  'installed copy equality': agent==installed,
+  'native parallelism': bool(re.search(r'independent tasks.*parallel',agent,re.I|re.S)),
+  'whole path disjoint': bool(re.search(r'disjoint whole-path ownership',agent,re.I)),
+  'shared artifact exclusivity': bool(re.search(r'Never assign overlapping mutable paths or shared artifacts',agent,re.I)),
+  'Forge retained': 'Forge' in agent and 'grilling' in agent and 'independent review' in agent,
+  'root cause and regression': 'root-cause debugging' in agent and 'regression tests' in agent,
+  'Superpowers optional removed': 'Superpowers brainstorming' not in agent,
+  'guide native and cache disclosure': 'existing cached Superpowers installation and its skills may' in install and 'cached files are not deleted' in install,
+  'guide no active install requirements': '## 5. Native orchestration and plugin configuration' in install and bool(re.search(r'No Superpowers installation, version check, release\s+lookup, or update is required',install)) and 'official instructions' not in install,
+  'guide no stale Superpowers version or release gate': not re.search(r'Superpowers.{0,80}(?:2\.0\.4|6\.4\.1|7\.0\.2|plugin check|newer .*release)',install,re.I|re.S),
+  'guide disjoint ownership': 'disjoint whole-path ownership' in install,
+  'guide Forge/grilling retained': 'Forge' in install and 'grilling' in install and 'independent review' in install,
+ }
+base=checks(a,guide,installed_b)
+failures=[k for k,v in base.items() if not v]
+if failures:
+ raise SystemExit(f'FAIL: positive native migration baseline failed: {failures!r}')
+print('PASS positive migration baseline: A/B distinct files match and all criteria hold')
+bad_version_guide, changed=re.subn(r'No Superpowers installation, version check, release\s+lookup, or update is required', 'Superpowers 6.4.1 is required', guide)
+assert changed==1, 'version-requirement mutation fixture did not alter the guide'
+bad_release_guide=guide+'\nCheck newer Superpowers releases and run `opencode plugin check`.\n'
+for name,agent,install,expected,*installed in [
+ ('reintroduced dependency',a+'\nRequire Superpowers brainstorming.\n',guide,'Superpowers optional removed'),
+ ('missing parallelism',a.replace('dispatch independent tasks in parallel','dispatch tasks'),guide,'native parallelism'),
+ ('overlap/shared output',a.replace('Never assign overlapping mutable paths or shared artifacts to concurrent workers;','Workers may share mutable files;'),guide,'shared artifact exclusivity'),
+ ('lost authority/workflow',a.replace('Do not weaken Forge, grilling, independent review, or the permitted roles and authorizations.',''),guide,'Forge retained'),
+ ('stale guide install step',a,guide+'\nInstall Superpowers from the official instructions.\n','guide no active install requirements'),
+ ('stale Superpowers version requirement',a,bad_version_guide,'guide no active install requirements'),
+ ('stale Superpowers release check',a,bad_release_guide,'guide no stale Superpowers version or release gate'),
+ ('divergent installed copy',a,guide,'installed copy equality',a+'delta'),
+ ('missing retained practice',a.replace('root-cause debugging','debugging'),guide,'root cause and regression'),
+]:
+ result=checks(agent,install,installed[0] if installed else installed_b); failures=[k for k,v in result.items() if not v]
+ assert expected in failures,(name,failures)
+ print('PASS fixture rejected for intended reason:',name,expected)
+# JSONC lexical mutation fixtures: lexical scan must ignore comments/strings/nested data, and reject unexpected or ambiguous root registrations.
+def scan(text):
+ depth=0; i=0; roots=[]; n=len(text)
+ while i<n:
+  if text[i].isspace(): i+=1; continue
+  if text.startswith('//',i):
+   j=text.find('\n',i); i=n if j<0 else j; continue
+  if text.startswith('/*',i):
+   j=text.find('*/',i+2)
+   if j<0: raise ValueError('comment')
+   i=j+2; continue
+  if text[i]=='"':
+   start=i; i+=1
+   while i<n:
+    if text[i]=='\\': i+=2; continue
+    if text[i]=='"': i+=1; break
+    i+=1
+   else: raise ValueError('string')
+   value=json.loads(text[start:i])
+   if depth==1 and value=='plugins': roots.append(i)
+   continue
+  c=text[i]
+  if c in '{[': depth+=1
+  elif c in '}]':
+   depth-=1
+   if depth<0: raise ValueError('syntax')
+  i+=1
+ if depth!=0 or len(roots)!=1: raise ValueError('root-key-count')
+ i=roots[0]
+ while i<n and text[i].isspace(): i+=1
+ if i>=n or text[i]!=':': raise ValueError('syntax')
+ return True
+
+for fixture in [
+ ('missing registration','{}','root-key-count'),
+ ('duplicate registration','{"plugins":[],"plugins":[]}','root-key-count'),
+ ('string/comment decoy','{"x":"plugins: []",/* plugins: [] */"plugins":[]} ',None),
+ ('nested-only','{"nested":{"plugins":[]}}','root-key-count'),
+ ('unexpected top-level entry','{"plugins":[],"other":{}}',None),
+]:
+ name,text,err=fixture
+ try: scan(text); failed=False
+ except ValueError as e: failed=str(e)==err if err else True
+ assert failed==(err is not None),(name,failed,err)
+ print('PASS JSONC fixture:',name)
+PYFIX

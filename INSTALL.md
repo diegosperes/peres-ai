@@ -12,11 +12,14 @@ conflicting configuration value without the specific consent described below.
 The numbered steps are a **guided, manual** installation; the assistant must
 perform the steps and obtain the specified consent. Alternatively, on a
 supported POSIX shell, the user can run `sh install.sh` from this repository.
-The script copies `agents/*.md` to `$HOME/.config/opencode/agents` and
+The script copies `agents/*.md`, `agents/sdet-review.yaml`, and
+`agents/swe-review-response.yaml`
+to `$HOME/.config/opencode/agents` and
 discovers skills from the checkout at run time, copying them to
 `$HOME/.config/opencode/skills`.
 
-**Warning: `sh install.sh` overwrites matching Markdown agent files and
+**Warning: `sh install.sh` overwrites matching Markdown agent files and the
+SDET and SWE review contracts, and
 deletes and replaces each matching bundled skill directory
 in its entirety. Custom files, personal preferences, and other destination-only
 contents inside those skill directories are lost. There is no backup.** Preserve
@@ -97,6 +100,10 @@ declare wildcard tool permissions; that is not user authorization to change or
 publish anything. These settings describe the source files, not proof of
 effective permissions, model access, or dispatch in a target installation.
 
+Copy `agents/sdet-review.yaml` and `agents/swe-review-response.yaml`
+beside the agent definitions; they are support files, not agent definitions. Apply the
+same preservation and consent rules below to these contracts.
+
 Always preserve customized agent files; never overwrite them, even with consent.
 If a same-name destination cannot safely be distinguished from a customization,
 skip it and report the installation as incomplete. For each
@@ -116,14 +123,14 @@ script scans `skills/*` and skips entries without a `SKILL.md` file. For the
 manual route, report non-skill entries instead of copying them blindly.
 
 For orientation, the current working tree has the directories
-`conventional-commits`, `effective-uber`, `forge`, `grilling`, `review-code`,
+`conventional-commits`, `effective-uber`, `grilling`, `review-code`,
 `write-architecture`, `write-execution-plan`, and `write-interfaces`.
 `write-architecture`, for creating or materially updating `docs/architecture.md`
 in a target project, is untracked in this working tree and is copied only when
 present in the checkout being installed. `write-interfaces` returns a read-only
 interface-change specification, and `write-execution-plan` turns tasks in an
 existing plan into individual execution-plan files. Directory and front-matter
-names can differ (for example, `forge` and `Forge`); verify what the target
+names can differ; verify what the target
 runtime exposes rather than treating this inventory as an install manifest.
 
 For each discovered skill:
@@ -187,8 +194,7 @@ unverified if not checked.
 
 After copying, confirm that each installed skill directory contains its
 `SKILL.md` and that its relative links and supporting-file links resolve at
-the expected locations, including Forge's link to the sibling `grilling`
-directory. Report each skill discovered, the files copied, and any overwrite
+the expected locations. Report each skill discovered, the files copied, and any overwrite
 or deletion that was approved, skipped, or left incomplete.
 
 The bundled `grilling` skill is adapted from
@@ -244,48 +250,6 @@ needed for this setup; never print secrets in a prompt or report.
 
 ## 5. Native orchestration and plugin configuration
 
-Invoke Forge explicitly with `forge` or `forge <prompt>`. An incidental mention
-or a general request for coordinated work does not trigger it.
-[`skills/forge/SKILL.md`](skills/forge/SKILL.md) directs the invoking agent to
-interpret [`ForgeReviewPolicy.tla`](skills/forge/ForgeReviewPolicy.tla) as the
-authoritative workflow. The model does not execute or enforce itself.
-`ForgeReviewPolicy.cfg` is a model-checking example, not a runtime prerequisite.
-The old `dispatch-requirements.md` is copied with the skill directory but is
-not referenced by the current skill and describes the former worker roles.
-
-- **Intent:** Use `grilling` through the invoking agent to clarify the goal,
-  rationale, constraints, and success criteria. Summarize the interview and any
-  open issues for that agent to decide next steps. Only that agent contacts the
-  user when needed. Normal interview questions still call for user input, and
-  Forge cannot move past intent until the user explicitly confirms shared
-  understanding and any other applicable gate is met. Do not infer consent or
-  ask for a second confirmation when the requirements are already satisfied.
-  This is not a prerequisite for independently authorized work outside Forge.
-- **Findings and planning:** A `software-architect` prepares findings; a
-  separate architect dispatch reviews them before planning advances. A
-  `software-architect` prepares the plan and its actionable execution plans for
-  separate architect review. Give workers the actual context, relevant
-  artifacts and versions, scope, and checks; skill and conversation context
-  are not inherited.
-- **Implementation and integration review:** `software-engineer` workers carry
-  out reviewed tasks once their dependencies are satisfied. Concurrent work
-  requires distinct workers and disjoint whole-path ownership, including
-  generated outputs and non-file artifacts by locator. Serialize work with
-  shared outputs or dependencies. Integration review is by a separate
-  engineer who did not implement the work; approval completes the workflow.
-  Return material issues to the responsible authors for meaningful corrections
-  before fresh independent review. Neither product management nor SDET is a
-  worker role in this model.
-
-If the policy or a required skill, worker, or correction is unavailable,
-stop affected work and report the blocker. Route operational blockers and
-escalation decisions to the invoking agent, not directly to the user. If that
-agent is already running the skill itself, it makes the decision directly
-without self-dispatch. A workflow review is not user authorization to publish
-or act outside scope. Continue using evidence-based debugging, root-cause
-analysis, appropriate test-first work, regression tests, and verification
-before completion claims.
-
 No Superpowers installation, version check, release lookup, or update is required
 for this native setup. It is not equivalent to every Superpowers capability.
 If a specifically authorized migration removes the Superpowers plugin
@@ -316,7 +280,7 @@ configured plugin is loaded or that a cache is deleted.
    An existing session can retain its selected agent. Check models and
    permissions against the intended definitions.
    Use the native skill tool to check which copied skills are actually
-   discoverable, including Forge and grilling; record the names it exposes.
+    discoverable, including grilling; record the names it exposes.
    Note any legacy agents or skills still discoverable. Report only non-secret
    settings and redacted conflicts, not raw debug output.
 3. **Optional runtime smoke checks:** Only with authorization and in a safe
@@ -324,14 +288,12 @@ configured plugin is loaded or that a cache is deleted.
    to delegate to `orchestro` to have `software-architect` summarize a test
    `README.md` without changing files. Check whether the requested agents and
    models were actually used and the relevant task context arrived. Test other
-   roles or skills separately if needed. Testing Forge's intent gate with
-   `forge <bounded test prompt>` is not a test of independent review,
-   ownership, or integration dispatch. Do not authorize file changes or
+    roles or skills separately if needed. Do not authorize file changes or
    publication via a discovery smoke check.
 
 File copying, listings, and configuration checks do not establish successful
 model invocation, skill loading, effective preference reads, or working
-Forge and `review-code` dispatch. Report unsupported or untested behavior.
+`review-code` dispatch. Report unsupported or untested behavior.
 
 Report each check and its actual result, copied/skipped files, approved
 conflicts, the established OpenCode version and any update recommendations

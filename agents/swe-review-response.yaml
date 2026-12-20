@@ -1,0 +1,20 @@
+# Every field is required. This response does not determine finding status.
+finding_id: >
+  The stable ID of the review finding being addressed.
+
+candidate: >
+  The exact revision or another unambiguous identifier of the state
+  the response addresses.
+
+action: >
+  Exactly one of: fixed, pushback.
+
+response: >
+  For fixed, explain the change and how it addresses the finding.
+  For pushback, explain why a change is not warranted, with reference
+  to the finding's evidence, impact, or applicable criteria.
+
+evidence: >
+  The specific evidence supporting the response, such as code references
+  or check procedures and results, including relevant limitations and
+  uncertainty.

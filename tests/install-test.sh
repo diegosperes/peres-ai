@@ -7,6 +7,8 @@ trap 'rm -rf "$T"' EXIT HUP INT TERM
 mkdir -p "$T/repo/agents" "$T/repo/skills/space skill" "$T/repo/skills/fresh/nested" "$T/home" "$T/work"
 cp "$ROOT/install.sh" "$T/repo/install.sh"
 for a in orchestro search plan review build; do printf 'new %s\n' "$a" > "$T/repo/agents/$a.md"; done
+cp "$ROOT/agents/sdet-review.yaml" "$T/repo/agents/"
+cp "$ROOT/agents/swe-review-response.yaml" "$T/repo/agents/"
 printf 'skill\n' > "$T/repo/skills/space skill/SKILL.md"
 printf 'repository preference\n' > "$T/repo/skills/space skill/personal-preference.md"
 printf 'fresh skill\n' > "$T/repo/skills/fresh/SKILL.md"
@@ -56,6 +58,7 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
     confirmation-warning)
       run y || fail 'confirmed installation failed'
       grep -qi 'matching agent files.*overwritten' "$T/out" || fail 'agent overwrite warning missing'
+      grep -qi 'SDET and SWE review contracts.*overwritten' "$T/out" || fail 'review contract overwrite warning missing'
       grep -qi 'skill directories.*entirely replaced' "$T/out" || fail 'skill directory replacement warning missing'
       grep -qi 'extra files.*lost' "$T/out" || fail 'extra files warning missing'
       grep -qi 'proceed.*y/n' "$T/out" || fail 'yes/no prompt missing'
@@ -76,6 +79,8 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       put "$T/repo/agents/plan.contract.yaml" SOURCE_ONLY_CONTRACT
       put "$D/agents/search.contract.yaml" DEST_LEGACY_CONTRACT
       put "$D/agents/review.contract.yaml" DEST_ONLY_CONTRACT
+      put "$D/agents/sdet-review.yaml" OLD_FINDING_CONTRACT
+      put "$D/agents/swe-review-response.yaml" OLD_RESPONSE_CONTRACT
       mkdir -p "$T/repo/skills/space skill/nested/.hidden" "$T/repo/skills/dynamic-extra/.hidden"
       put "$T/repo/skills/space skill/nested/.hidden/data" 'new nested hidden'
       put "$T/repo/skills/dynamic-extra/SKILL.md" 'dynamic skill'
@@ -93,6 +98,8 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       for name in orchestro.md search.md plan.md review.md build.md; do
         cmp -s "$T/repo/agents/$name" "$D/agents/$name" || fail "matching agent not replaced: $name"
       done
+      cmp -s "$T/repo/agents/sdet-review.yaml" "$D/agents/sdet-review.yaml" || fail 'finding contract not replaced'
+      cmp -s "$T/repo/agents/swe-review-response.yaml" "$D/agents/swe-review-response.yaml" || fail 'response contract not replaced'
       [ ! -e "$D/agents/plan.contract.yaml" ] || fail 'source contract was installed'
       contains "$D/agents/search.contract.yaml" DEST_LEGACY_CONTRACT || fail 'existing contract was changed'
       contains "$D/agents/review.contract.yaml" DEST_ONLY_CONTRACT || fail 'destination-only contract was changed'
@@ -131,14 +138,12 @@ CONFIG
       run yes || fail 'Main upgrade failed'
       cmp -s "$T/existing.jsonc" "$D/opencode.jsonc" && [ ! -e "$D/opencode.json" ] || fail 'installer changed configuration'
       ;;
-    forge-fixture)
-      fixture=ForgeReviewPolicyFixture.tla
+    skill-support-file)
       : > "$T/out"
-      [ -f "$ROOT/skills/forge/$fixture" ] || fail "missing bundled Forge fixture: $fixture"
-      mkdir -p "$T/repo/skills/forge"
-      cp "$ROOT/skills/forge/SKILL.md" "$ROOT/skills/forge/$fixture" "$T/repo/skills/forge/"
-      run y || fail 'Forge fixture installation failed'
-      cmp -s "$ROOT/skills/forge/$fixture" "$D/skills/forge/$fixture" || fail "bundled Forge fixture not copied byte-for-byte: $fixture"
+      put "$T/repo/skills/support-example/SKILL.md" 'skill entrypoint'
+      put "$T/repo/skills/support-example/references/fixture.txt" 'support fixture'
+      run y || fail 'support file installation failed'
+      cmp -s "$T/repo/skills/support-example/references/fixture.txt" "$D/skills/support-example/references/fixture.txt" || fail 'skill support file not copied byte-for-byte'
       ;;
     pending|pending-test-cases)
       specialist=style; [ "$MIGRATION_CASE" != pending-test-cases ] || specialist=test-cases
@@ -219,7 +224,7 @@ STUB
   exit 0
 fi
 status=0
-for case_name in cancel-fresh cancel-eof cancel-no cancel-empty cancel-other confirmation-warning yes-variants direct-replacement fresh-confirmation main-agent-install direct-modes pending pending-test-cases custom copy-failure general-fresh general-replacement forge-fixture; do
+for case_name in cancel-fresh cancel-eof cancel-no cancel-empty cancel-other confirmation-warning yes-variants direct-replacement fresh-confirmation main-agent-install direct-modes pending pending-test-cases custom copy-failure general-fresh general-replacement skill-support-file; do
   MIGRATION_CASE="$case_name" sh "$ROOT/tests/install-test.sh" || status=1
 done
 exit "$status"

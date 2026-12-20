@@ -1,0 +1,36 @@
+id: >
+  A stable, unique identifier for the finding, retained across responses
+  and re-reviews.
+
+status: >
+  Exactly one of:
+  Blocking — Acceptance cannot proceed because the finding identifies a
+  material risk, an unmet requirement, or missing required verification.
+  Non-blocking — The finding identifies a supported improvement that does
+  not prevent acceptance.
+  Not actionable — The finding does not warrant a change based on the
+  available evidence and applicable criteria.
+  Do not classify missing required verification or a credible material
+  risk as Not actionable merely because the issue is not yet proven.
+
+candidate: >
+  The exact revision or another unambiguous identifier of the reviewed state.
+
+location: >
+  The specific affected file and line, artifact, interface, or verification
+  activity.
+
+expected: >
+  What should happen and the source of that expectation, such as a
+  requirement, acceptance criterion, or repository guidance.
+
+observed: >
+  What the reviewer found, distinguishing observed facts from assumptions.
+
+evidence: >
+  The specific evidence supporting the observation, such as code references,
+  test output, or reproduction steps, including relevant limitations
+  and uncertainty.
+
+impact: >
+  What can go wrong or why the observation matters.

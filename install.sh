@@ -3,6 +3,7 @@
 set -eu
 
 printf '%s\n' 'WARNING: Matching agent files will be overwritten.'
+printf '%s\n' 'The SDET and SWE review contracts will also be overwritten.'
 printf '%s\n' 'Matching skill directories will be entirely replaced; extra files and personal preferences inside them will be lost.'
 printf 'Proceed? [y/N] '
 IFS= read -r answer || answer=
@@ -18,6 +19,9 @@ mkdir -p "$dest/agents" "$dest/skills"
 for src in "$repo"/agents/*.md; do
   cp "$src" "$dest/agents/${src##*/}"
 done
+
+cp "$repo/agents/sdet-review.yaml" "$dest/agents/sdet-review.yaml"
+cp "$repo/agents/swe-review-response.yaml" "$dest/agents/swe-review-response.yaml"
 
 for src in "$repo"/skills/*; do
   [ -d "$src" ] && [ -f "$src/SKILL.md" ] || continue

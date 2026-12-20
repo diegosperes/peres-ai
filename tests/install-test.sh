@@ -229,6 +229,26 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
         diff -r "$src" "$D/skills/${src##*/}" || fail "fresh skill differs: ${src##*/}"
       done
       ;;
+    main-agent-install)
+      : > "$T/out"
+      cp "$ROOT/agents/main.md" "$ROOT/agents/orchestro.md" "$T/repo/agents/" || fail 'missing bundled Main or Orchestro'
+      cp "$ROOT/opencode.template.json" "$T/repo/" || fail 'missing config template'
+      run yes || fail 'fresh Main installation failed'
+      for name in main.md orchestro.md; do
+        cmp -s "$ROOT/agents/$name" "$D/agents/$name" || fail "bundled agent not copied: $name"
+      done
+      [ ! -e "$D/opencode.json" ] && [ ! -e "$D/opencode.jsonc" ] || fail 'installer created configuration'
+      cat > "$T/existing.jsonc" <<'CONFIG'
+{
+  // Preserve the user's selection when updating the agent files.
+  "default_agent": "orchestro",
+  "experimental": {"subagent_depth": 3},
+}
+CONFIG
+      cp "$T/existing.jsonc" "$D/opencode.jsonc"
+      run yes || fail 'Main upgrade failed'
+      cmp -s "$T/existing.jsonc" "$D/opencode.jsonc" && [ ! -e "$D/opencode.json" ] || fail 'installer changed configuration'
+      ;;
     forge-fixture)
       fixture=ForgeReviewPolicyFixture.tla
       : > "$T/out"
@@ -315,7 +335,7 @@ STUB
   exit 0
 fi
 status=0
-for case_name in cancel-fresh cancel-eof cancel-no cancel-empty cancel-other confirmation-warning yes-variants direct-replacement fresh-confirmation direct-modes pending pending-test-cases custom copy-failure general-fresh general-replacement forge-fixture; do
+for case_name in cancel-fresh cancel-eof cancel-no cancel-empty cancel-other confirmation-warning yes-variants direct-replacement fresh-confirmation main-agent-install direct-modes pending pending-test-cases custom copy-failure general-fresh general-replacement forge-fixture; do
   MIGRATION_CASE="$case_name" sh "$ROOT/tests/install-test.sh" || status=1
 done
 exit "$status"

@@ -1,7 +1,7 @@
 ---
 description: Read-only coordinator routing bounded work and coordinated workflows
 model: openai/gpt-6.1-terra#high
-mode: primary
+mode: all
 permissions:
   - action: "*"
     resource: "*"

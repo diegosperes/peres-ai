@@ -26,9 +26,10 @@ Before making changes, the script warns and asks for confirmation. Enter `y` or
 `yes` (case-insensitive) to proceed. No, an empty or unrecognized answer, or EOF
 cancels without filesystem writes, including directory creation.
 
-The script does **not** change OpenCode configuration, install Superpowers, reload
-OpenCode, or perform the guided verification. Any of those actions is separate
-and subject to its own consent. On upgrade, destination-only agent files,
+The script does **not** apply `opencode.template.json` or otherwise change
+OpenCode configuration, install Superpowers, reload OpenCode, or perform the
+guided verification. Applying the intended default agent is a separate step
+with its own consent (see step 4). On upgrade, destination-only agent files,
 including old agent definitions from prior installs, are not removed. They may
 still be discoverable. Unrelated skill directories and external `review-code`
 preferences are also left untouched. The script does not check paths or
@@ -74,22 +75,24 @@ and consent rules.
 
 ## 2. Copy agent definitions
 
-Create `~/.config/opencode/agents` if absent. Copy, don't move or link, the five
+Create `~/.config/opencode/agents` if absent. Copy, don't move or link, the six
 current Markdown definitions from this repository's `agents/` directory:
 
 | File | Declared mode and role | Configured model |
 | --- | --- | --- |
-| `orchestro.md` | Primary; read-only coordinator and user-facing point of contact | `openai/gpt-6.1-terra#high` |
+| `main.md` | Primary and intended default; general-purpose agent that delegates software work to Orchestro unless asked to do it directly | `openai/gpt-6.1-terra#high` |
+| `orchestro.md` | Primary or subagent; read-only software coordinator | `openai/gpt-6.1-terra#high` |
 | `product-manager.md` | Subagent; senior product manager | `openai/gpt-6.1-terra#high` |
 | `software-architect.md` | Subagent; senior software architect | `openai/gpt-6.3-astra#medium` |
 | `software-engineer.md` | Subagent; senior software engineer | `openai/gpt-6.2-sol#high` |
 | `sdet-quality-assurance.md` | Subagent; senior SDET quality assurance professional | `openai/gpt-6-luna#high` |
 
-Orchestro is the intended default agent. Its front matter denies by default
-and allows reading, globbing, grepping, external-directory access, questions,
-and skills. Reads matching `*.env` or `*.env.*` ask for permission, with an
-allow rule for `*.env.example`. Its only named subagent allowances are
-`software-architect` and `software-engineer`. All four professional subagents
+Main handles non-software work directly and permits `orchestro` as its only
+subagent. Orchestro's front matter denies by default and allows reading,
+globbing, grepping, external-directory access, questions, and skills. Reads
+matching `*.env` or `*.env.*` ask for permission, with an allow rule for
+`*.env.example`. Its named subagent allowances are `software-architect`,
+`software-engineer`, and `sdet-quality-assurance`. All four professional subagents
 declare wildcard tool permissions; that is not user authorization to change or
 publish anything. These settings describe the source files, not proof of
 effective permissions, model access, or dispatch in a target installation.
@@ -208,7 +211,7 @@ settings, then check support and precedence in the target OpenCode V2 version:
 
 ```json
 {
-  "default_agent": "orchestro",
+  "default_agent": "main",
   "experimental": {
     "subagent_depth": 2
   }
@@ -223,12 +226,13 @@ or other config layers make the intended target or behavior ambiguous, inspect
 the documented precedence and stop if safe preservation cannot be established.
 Do not migrate unrelated V1 settings.
 
-Check applicable configuration layers for overrides affecting `orchestro`
-and the four professional roles, including disabled definitions, different
-models, or permission changes. Report conflicting settings with sensitive
-context redacted. Do not silently change or remove agent entries, including
-legacy entries. If a conflict blocks the requested setup and consent to fix
-it is refused or unavailable, leave it intact and report the limitation.
+Check applicable configuration layers for overrides affecting `default_agent`,
+`main`, `orchestro`, and the four professional roles, including disabled
+definitions, different models, or permission changes. Report conflicting
+settings with sensitive context redacted. Do not silently change or remove
+agent entries, including legacy entries. If a conflict blocks the requested
+setup and consent to fix it is refused or unavailable, leave it intact and
+report the limitation.
 
 Preserve unrelated keys, values, embedded credentials, substitutions, plugin
 entries, comments and trailing commas. Use a format-aware, lossless JSON/JSONC
@@ -307,28 +311,30 @@ configured plugin is loaded or that a cache is deleted.
    relative links. For repository verification without touching the real
    OpenCode installation, `sh tests/install-test.sh` uses a temporary home
    and largely synthetic fixtures (one case uses macOS-style `stat`). It
-   checks file-copy and replacement behavior, not the live role inventory
-   or runtime.
+   checks file-copy and replacement behavior and confirms the script leaves
+   configuration untouched. It does not check live discovery or dispatch.
 2. **Discovery checks:** If needed, use the target version's supported reload
    command (such as `/reload`) with consent; the installer does not do it.
    Check the effective configuration for the intended project, not just the
    edited file. If supported and non-mutating, inspect `opencode debug config`
-   privately and run `opencode debug agents`. Look for `orchestro`,
+   privately and run `opencode debug agents`. Look for `main`, `orchestro`,
    `product-manager`, `software-architect`, `software-engineer`, and
-   `sdet-quality-assurance`, the default `orchestro`, and depth 2 where
-   supported. Check models and permissions against the intended definitions.
+   `sdet-quality-assurance`, the default `main`, and depth 2 where supported.
+   An existing session can retain its selected agent. Check models and
+   permissions against the intended definitions.
    Use the native skill tool to check which copied skills are actually
    discoverable, including Forge and grilling; record the names it exposes.
    Note any legacy agents or skills still discoverable. Report only non-secret
    settings and redacted conflicts, not raw debug output.
 3. **Optional runtime smoke checks:** Only with authorization and in a safe
-   test project, try a bounded, read-only dispatch, such as asking `orchestro`
-   to have `software-architect` summarize a test `README.md` without changing
-   files. Check whether the requested agent and model were actually used and
-   the relevant task context arrived. Test other roles or skills separately
-   if needed. Testing Forge's intent gate with `forge <bounded test prompt>`
-   is not a test of independent review, ownership, or integration dispatch.
-   Do not authorize file changes or publication via a discovery smoke check.
+   test project, try a bounded, read-only dispatch, such as asking `main`
+   to delegate to `orchestro` to have `software-architect` summarize a test
+   `README.md` without changing files. Check whether the requested agents and
+   models were actually used and the relevant task context arrived. Test other
+   roles or skills separately if needed. Testing Forge's intent gate with
+   `forge <bounded test prompt>` is not a test of independent review,
+   ownership, or integration dispatch. Do not authorize file changes or
+   publication via a discovery smoke check.
 
 File copying, listings, and configuration checks do not establish successful
 model invocation, skill loading, effective preference reads, or a working

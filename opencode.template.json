@@ -1,5 +1,5 @@
 {
-  "default_agent": "orchestro",
+  "default_agent": "main",
   "experimental": {
     "subagent_depth": 2
   }

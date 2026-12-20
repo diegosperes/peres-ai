@@ -7,26 +7,6 @@ trap 'rm -rf "$T"' EXIT HUP INT TERM
 mkdir -p "$T/repo/agents" "$T/repo/skills/space skill" "$T/repo/skills/fresh/nested" "$T/home" "$T/work"
 cp "$ROOT/install.sh" "$T/repo/install.sh"
 for a in orchestro search plan review build; do printf 'new %s\n' "$a" > "$T/repo/agents/$a.md"; done
-cat > "$T/repo/agents/search.contract.yaml" <<'CONTRACT'
-version: 1
-agent: search
-purpose: test contract
-CONTRACT
-cat > "$T/repo/agents/review.contract.yaml" <<'CONTRACT'
-version: 1
-agent: review
-purpose: test review contract
-CONTRACT
-cat > "$T/repo/agents/build.contract.yaml" <<'CONTRACT'
-version: 1
-agent: build
-purpose: test build contract
-CONTRACT
-cat > "$T/repo/agents/plan.contract.yaml" <<'CONTRACT'
-version: 1
-agent: plan
-purpose: test plan contract
-CONTRACT
 printf 'skill\n' > "$T/repo/skills/space skill/SKILL.md"
 printf 'repository preference\n' > "$T/repo/skills/space skill/personal-preference.md"
 printf 'fresh skill\n' > "$T/repo/skills/fresh/SKILL.md"
@@ -35,109 +15,6 @@ run() {
   (cd "$T/work"; printf '%s\n' "$1" | HOME="$T/home" sh "$T/repo/install.sh") >"$T/out" 2>&1
 }
 fail() { echo "FAIL: $*"; cat "$T/out"; exit 1; }
-assert_review_contract_line() {
-  grep -Fqx "$1" "$ROOT/agents/review.contract.yaml" || fail "Review contract missing: $1"
-}
-assert_review_contract_line 'version: 1'
-assert_review_contract_line 'agent: review'
-assert_review_contract_line '  type: review_result'
-assert_review_contract_line '    - review_scope'
-assert_review_contract_line '    - limitations'
-assert_review_contract_line '    - needs_orchestro'
-assert_review_contract_line '    - RESTART'
-assert_review_contract_line '    - suggestion'
-assert_review_contract_line '    low: "70% <= confidence < 80%"'
-assert_review_contract_line '    medium: "80% <= confidence < 90%"'
-assert_review_contract_line '    high: "90% <= confidence <= 100%"'
-assert_review_contract_line '  - final_verdict_cannot_be_determined'
-assert_review_contract_line '  - Report exactly one final verdict.'
-cat > "$T/build.contract.expected" <<'CONTRACT'
-version: 1
-agent: build
-purpose: Execute authorized work within defined ownership and verification boundaries
-
-inputs:
-  required:
-    - task_id
-    - request
-    - scope
-    - ownership
-    - verification
-  optional:
-    - evidence
-
-outputs:
-  type: build_result
-  required:
-    - task_id
-    - status
-    - changed_artifacts
-  statuses:
-    - complete
-    - blocked
-    - needs_orchestro
-
-escalate_when:
-  - ownership_ambiguous
-  - requested_change_exceeds_scope
-  - required_dependency_unavailable
-  - verification_fails
-  - publication_authorization_missing
-
-invariants:
-  - Modify only owned artifacts.
-  - Preserve unrelated user work.
-  - Run the supplied verification where feasible.
-  - Never claim an unrun or failed check passed.
-  - Do not alter acceptance criteria or ownership.
-CONTRACT
-cmp -s "$T/build.contract.expected" "$ROOT/agents/build.contract.yaml" || fail 'Build contract differs from approved exact content'
-cat > "$T/plan.contract.expected" <<'CONTRACT'
-version: 1
-agent: plan
-purpose: Produce an actionable plan from the request and supplied evidence
-
-inputs:
-  required:
-    - task_id
-    - request
-    - scope
-  optional:
-    - evidence
-
-outputs:
-  type: plan_result
-  required:
-    - task_id
-    - status
-    - goal
-    - evidence_used
-    - assumptions
-    - tasks
-    - risks
-    - open_questions
-  statuses:
-    - complete
-    - blocked
-    - needs_orchestro
-
-escalate_when:
-  - evidence_insufficient
-  - scope_ambiguous
-  - authorization_missing
-  - required_interface_unsupported
-  - safe_plan_cannot_be_defined
-
-invariants:
-  - Do not modify artifacts.
-  - Do not invent facts, locations, interfaces, commands, or behavior.
-  - Use only the supplied request, scope, and evidence.
-  - Assign exclusive ownership for artifacts.
-  - Identify dependencies and verification for each task.
-  - Report evidence gaps and assumptions explicitly.
-  - Do not claim checks passed.
-CONTRACT
-cmp -s "$T/plan.contract.expected" "$ROOT/agents/plan.contract.yaml" || fail 'Plan contract differs from approved exact content'
 # Each case gets a fresh repository and HOME.
 if [ -n "${MIGRATION_CASE:-}" ]; then
   D="$T/home/.config/opencode"
@@ -159,7 +36,6 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       input=${MIGRATION_CASE#cancel-}
       if [ "$input" != fresh ]; then
         put "$D/agents/orchestro.md" OLD_AGENT
-        put "$D/agents/search.contract.yaml" OLD_CONTRACT
         put "$D/skills/space skill/SKILL.md" OLD_SKILL
         put "$D/skills/space skill/extra" EXTRA
         cp -R "$T/home" "$T/before"
@@ -179,7 +55,7 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       ;;
     confirmation-warning)
       run y || fail 'confirmed installation failed'
-      grep -qi 'agent and contract files.*overwritten' "$T/out" || fail 'agent and contract overwrite warning missing'
+      grep -qi 'matching agent files.*overwritten' "$T/out" || fail 'agent overwrite warning missing'
       grep -qi 'skill directories.*entirely replaced' "$T/out" || fail 'skill directory replacement warning missing'
       grep -qi 'extra files.*lost' "$T/out" || fail 'extra files warning missing'
       grep -qi 'proceed.*y/n' "$T/out" || fail 'yes/no prompt missing'
@@ -192,9 +68,14 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       done
       ;;
     direct-replacement)
-      for name in orchestro.md search.md plan.md review.md build.md search.contract.yaml review.contract.yaml build.contract.yaml plan.contract.yaml; do
+      for name in orchestro.md search.md plan.md review.md build.md; do
         put "$D/agents/$name" "old $name"
       done
+      # A leftover source contract is ignored, and upgrades preserve installed contracts.
+      put "$T/repo/agents/search.contract.yaml" SOURCE_LEGACY_CONTRACT
+      put "$T/repo/agents/plan.contract.yaml" SOURCE_ONLY_CONTRACT
+      put "$D/agents/search.contract.yaml" DEST_LEGACY_CONTRACT
+      put "$D/agents/review.contract.yaml" DEST_ONLY_CONTRACT
       mkdir -p "$T/repo/skills/space skill/nested/.hidden" "$T/repo/skills/dynamic-extra/.hidden"
       put "$T/repo/skills/space skill/nested/.hidden/data" 'new nested hidden'
       put "$T/repo/skills/dynamic-extra/SKILL.md" 'dynamic skill'
@@ -209,9 +90,12 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       put "$P/shared.md" shared
       put "$P/specialists/style.md" specialist
       run y || fail 'direct replacement failed after confirmation'
-      for name in orchestro.md search.md plan.md review.md build.md search.contract.yaml review.contract.yaml build.contract.yaml plan.contract.yaml; do
-        cmp -s "$T/repo/agents/$name" "$D/agents/$name" || fail "matching agent or contract not replaced: $name"
+      for name in orchestro.md search.md plan.md review.md build.md; do
+        cmp -s "$T/repo/agents/$name" "$D/agents/$name" || fail "matching agent not replaced: $name"
       done
+      [ ! -e "$D/agents/plan.contract.yaml" ] || fail 'source contract was installed'
+      contains "$D/agents/search.contract.yaml" DEST_LEGACY_CONTRACT || fail 'existing contract was changed'
+      contains "$D/agents/review.contract.yaml" DEST_ONLY_CONTRACT || fail 'destination-only contract was changed'
       for name in SKILL.md personal-preference.md nested/.hidden/data; do
         cmp -s "$T/repo/skills/space skill/$name" "$D/skills/space skill/$name" || fail "matching skill file not replaced: $name"
       done
@@ -222,9 +106,7 @@ if [ -n "${MIGRATION_CASE:-}" ]; then
       ;;
     fresh-confirmation)
       run yes || fail 'fresh installation failed after confirmation'
-      for name in orchestro.md search.md plan.md review.md build.md search.contract.yaml review.contract.yaml build.contract.yaml plan.contract.yaml; do
-        cmp -s "$T/repo/agents/$name" "$D/agents/$name" || fail "fresh agent or contract missing: $name"
-      done
+      diff -r "$T/repo/agents" "$D/agents" || fail 'fresh agent directory differs from source'
       for src in "$T/repo"/skills/*; do
         diff -r "$src" "$D/skills/${src##*/}" || fail "fresh skill differs: ${src##*/}"
       done
@@ -325,7 +207,9 @@ STUB
       chmod +x "$T/bin/cp"
       (cd "$T/work"; printf 'y\n' | PATH="$T/bin:/usr/bin:/bin" FAULT_SOURCE="$T/repo/agents/search.md" HOME="$T/home" sh "$T/repo/install.sh") >"$T/out" 2>&1 && fail 'copy failure accepted'
       cmp -s "$T/repo/agents/orchestro.md" "$D/agents/orchestro.md" || fail 'earlier agent not installed'
-      [ ! -e "$D/agents/search.contract.yaml" ] && contains "$D/agents/unrelated.md" UNRELATED_AGENT || fail 'failure did not stop or changed unrelated file'
+      [ ! -e "$D/agents/search.md" ] || fail 'failed agent copy unexpectedly created a file'
+      [ ! -e "$D/skills/fresh" ] || fail 'installer continued after copy failure'
+      contains "$D/agents/unrelated.md" UNRELATED_AGENT || fail 'copy failure changed unrelated file'
       run y || fail 'copy retry failed'
       cmp -s "$T/repo/agents/search.md" "$D/agents/search.md" || fail 'retry did not install agent'
       ;;

@@ -12,12 +12,12 @@ conflicting configuration value without the specific consent described below.
 The numbered steps are a **guided, manual** installation; the assistant must
 perform the steps and obtain the specified consent. Alternatively, on a
 supported POSIX shell, the user can run `sh install.sh` from this repository.
-The script copies `agents/*.md` and the four legacy contracts listed below to
-`$HOME/.config/opencode/agents`, and discovers skills from the checkout at run
-time, copying them to `$HOME/.config/opencode/skills`.
+The script copies `agents/*.md` to `$HOME/.config/opencode/agents` and
+discovers skills from the checkout at run time, copying them to
+`$HOME/.config/opencode/skills`.
 
-**Warning: `sh install.sh` overwrites matching bundled agent and
-contract files and deletes and replaces each matching bundled skill directory
+**Warning: `sh install.sh` overwrites matching Markdown agent files and
+deletes and replaces each matching bundled skill directory
 in its entirety. Custom files, personal preferences, and other destination-only
 contents inside those skill directories are lost. There is no backup.** Preserve
 anything you need before running it.
@@ -29,13 +29,13 @@ cancels without filesystem writes, including directory creation.
 The script does **not** apply `opencode.template.json` or otherwise change
 OpenCode configuration, install Superpowers, reload OpenCode, or perform the
 guided verification. Applying the intended default agent is a separate step
-with its own consent (see step 4). On upgrade, destination-only agent files,
-including old agent definitions from prior installs, are not removed. They may
-still be discoverable. Unrelated skill directories and external `review-code`
-preferences are also left untouched. The script does not check paths or
-symlinks, block on migration journals, stage changes, or roll back; errors can
-leave partial results. The guided manual route below has different preservation
-and consent rules.
+with its own consent (see step 4). On upgrade, the script leaves destination-only
+agent definitions and any legacy YAML contracts from prior installs untouched.
+Old agent definitions may still be discoverable. Unrelated skill directories
+and external `review-code` preferences are also left untouched. The script does
+not check paths or symlinks, block on migration journals, stage changes, or roll
+back; errors can leave partial results. The guided manual route below has
+different preservation and consent rules.
 
 ## 1. Inspect before changing anything
 
@@ -97,19 +97,14 @@ declare wildcard tool permissions; that is not user authorization to change or
 publish anything. These settings describe the source files, not proof of
 effective permissions, model access, or dispatch in a target installation.
 
-Also copy `search.contract.yaml`, `plan.contract.yaml`, `review.contract.yaml`,
-and `build.contract.yaml` alongside the definitions. The installer still copies
-these separate legacy contracts. They do not install agents by those names or
-define the current Forge roles. Do not copy old definitions from elsewhere to
-fill these names or remove destination-only definitions as part of setup.
-
-Always preserve customized agent and contract files; never overwrite them, even
-with consent. If a same-name destination cannot safely be distinguished from a
-customization, skip it and report the installation as incomplete. For each
+Always preserve customized agent files; never overwrite them, even with consent.
+If a same-name destination cannot safely be distinguished from a customization,
+skip it and report the installation as incomplete. For each
 existing file established to be non-custom and maintained, obtain specific
 consent before overwriting, even if it appears identical. If consent is denied
 or unavailable, leave it untouched and report the installation as incomplete.
-Preserve all other files. Never modify the source definitions.
+Preserve all other files, including destination-only definitions and legacy
+contracts from prior installs. Never modify the source definitions.
 
 ## 3. Copy the skills
 
@@ -164,12 +159,10 @@ locations for old `review-code-principles`, `review-code-design-partners`,
 assume a missing entry at one location is absent everywhere. An inaccessible or
 ambiguous location is not proof of absence.
 
-The current skill still asks for three independent `review` agents and refers
-to the Review contract, but this checkout provides no `review` agent
-definition. The contract alone does not make that worker available, and the
-role-based definitions are not drop-in replacements. If required workers or
-parallel dispatch are unavailable, the skill calls for reporting the review
-incomplete. Copying or discovering the skill does not resolve this gap.
+The current skill asks for three independent `sdet-quality-assurance` workers
+in parallel. If required workers or parallel dispatch are unavailable, the
+skill calls for reporting the review incomplete. Copying or discovering the
+skill does not establish that workers can be dispatched.
 
 Optional external personal files, including those under
 `~/.config/opencode/review-code/`, must be preserved. The bundled skill does
@@ -337,12 +330,8 @@ configured plugin is loaded or that a cache is deleted.
    publication via a discovery smoke check.
 
 File copying, listings, and configuration checks do not establish successful
-model invocation, skill loading, effective preference reads, or a working
-Forge dispatch. `tests/forge-workflow-test.sh` still asserts parts of the
-former workflow and is not evidence that the new workflow works in OpenCode.
-Report unsupported or untested behavior, including the `review-code` worker
-gap, rather than assuming that a retained legacy file or a new professional
-role resolves it.
+model invocation, skill loading, effective preference reads, or working
+Forge and `review-code` dispatch. Report unsupported or untested behavior.
 
 Report each check and its actual result, copied/skipped files, approved
 conflicts, the established OpenCode version and any update recommendations

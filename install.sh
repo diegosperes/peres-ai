@@ -2,7 +2,7 @@
 # Install bundled agents and replace bundled skill directories.
 set -eu
 
-printf '%s\n' 'WARNING: Matching agent and contract files will be overwritten.'
+printf '%s\n' 'WARNING: Matching agent files will be overwritten.'
 printf '%s\n' 'Matching skill directories will be entirely replaced; extra files and personal preferences inside them will be lost.'
 printf 'Proceed? [y/N] '
 IFS= read -r answer || answer=
@@ -15,9 +15,7 @@ repo=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
 dest=$HOME/.config/opencode
 mkdir -p "$dest/agents" "$dest/skills"
 
-for src in "$repo"/agents/*.md \
-  "$repo/agents/search.contract.yaml" "$repo/agents/review.contract.yaml" \
-  "$repo/agents/build.contract.yaml" "$repo/agents/plan.contract.yaml"; do
+for src in "$repo"/agents/*.md; do
   cp "$src" "$dest/agents/${src##*/}"
 done
 
@@ -27,4 +25,4 @@ for src in "$repo"/skills/*; do
   rm -rf "$target"
   cp -R "$src" "$target"
 done
-printf 'Installed bundled agents, contracts, and skills in %s\n' "$dest"
+printf 'Installed bundled agents and skills in %s\n' "$dest"

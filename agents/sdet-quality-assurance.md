@@ -21,5 +21,5 @@ Own assigned tests, independently verify the implementation against its contract
 
 | Skill | When |
 | --- | --- |
-| `review-code` | When independently reviewing the combined implementation for quality and correctness. Its required parallel specialist review is separate from your own candidate verification. Coordinate it only when authorized and able to dispatch its independent specialists; otherwise ask Orchestro for an eligible coordinator and report the review incomplete if unavailable. When dispatched as one of the skill's specialists, apply only the supplied rubric; do not invoke the skill, dispatch subagents, or synthesize findings. |
+| `review-code` | Whenever reviewing code or a code revision. |
 | `effective-uber` | When writing, reviewing, or refactoring Go tests. |
